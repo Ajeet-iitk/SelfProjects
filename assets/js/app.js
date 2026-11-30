@@ -904,6 +904,10 @@
       );
     }
 
+    // Keep the master list in the same order, so the "Show more" fold takes the
+    // first cards of the SORTED shelf, not of the original load order.
+    state.projects = list;
+
     list.forEach((p) => dom.grid.appendChild(p.card.el));
   }
 
