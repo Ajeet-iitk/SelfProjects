@@ -2850,9 +2850,12 @@
   /* ------------------------------------------------------------------ */
 
   const MERMAID_PAL = [
-    { tailA: "#35e0c8", tailB: "#7a5cff", fin: "#d2b6ff", hair: "#ff8fb8", hairDark: "#b8467a", hairLight: "#ffd6e6", eye: "#35c4d8", glow: "90, 240, 220" },
-    { tailA: "#ff8fbd", tailB: "#ffc86b", fin: "#ffe3b0", hair: "#8a63ff", hairDark: "#4b32a8", hairLight: "#cdbbff", eye: "#ff8fbd", glow: "255, 170, 210" },
-    { tailA: "#4cc9f0", tailB: "#58f5c8", fin: "#bff8ff", hair: "#ffd27a", hairDark: "#c4862b", hairLight: "#fff0c2", eye: "#58a0ff", glow: "110, 230, 255" },
+    // storybook red-head with an emerald tail
+    { hair: "#e8402f", hairDark: "#a3201c", hairLight: "#ff9270", tailA: "#33bf86", tailB: "#13867f", fin: "#aaf5d6", shell: "#8d6fd1", eye: "#27b5c9", glow: "90, 240, 200" },
+    // orange curls with a teal tail
+    { hair: "#f58a2a", hairDark: "#c25a12", hairLight: "#ffc982", tailA: "#27cba4", tailB: "#1c8f96", fin: "#a2f2e2", shell: "#2cc2b5", eye: "#1fb3a2", glow: "120, 255, 225" },
+    // rose hair with a violet-blue tail
+    { hair: "#d94a74", hairDark: "#8e2149", hairLight: "#ff9fbc", tailA: "#3aaeb8", tailB: "#6a68c9", fin: "#bdb8f0", shell: "#5ec9b8", eye: "#2e6fd0", glow: "170, 175, 255" },
   ];
 
   let mermaids = [];
@@ -2866,13 +2869,14 @@
       x: dir > 0 ? -150 : W + 150,
       y,
       baseY: y,
-      size: W < 640 ? rand(88, 104) : rand(118, 142),
+      size: W < 640 ? rand(100, 120) : rand(132, 158),
       speed: rand(15, 22),
       phase: rand(0, TAU),
       pal: pick(MERMAID_PAL),
       shy: 0,
       tilt: 0,
       reach: 0,
+      wave: 0,
       reachX: 0,
       reachY: 0,
       leaving: false,
@@ -2932,6 +2936,7 @@
       m.shy += (scare - m.shy) * Math.min(1, dt * 4);
 
       let speedMul = 1;
+      let waveTarget = 0;
       let ty = m.baseY + Math.sin(t * 0.45 + m.phase) * 14;
 
       if (scare > 0.06) {
@@ -2977,6 +2982,7 @@
           if (c.type === "shark" || c.type === "angler") continue;
           const d = Math.hypot(c.x - m.x, c.y - m.y);
           if (d < 420) {
+            waveTarget = 1;
             if (Math.abs(c.x - m.x) > 40) m.dir = c.dir;
             ty += (c.y - c.size * 0.55 - ty) * 0.3;
             speedMul = Math.min(speedMul, 0.85);
@@ -2984,6 +2990,8 @@
           }
         }
       }
+
+      m.wave += (waveTarget - m.wave) * Math.min(1, dt * 3);
 
       if (m.leaving) {
         m.dir = m.x < W * 0.5 ? -1 : 1;
@@ -3014,486 +3022,487 @@
     }
   }
 
-  /** Draws one mermaid, facing +x in local space (mirrored by m.dir). */
+  /** Draws one mermaid in a storybook princess style, upright in local space. */
   function drawMermaid(m, t) {
-    const s = m.size / 100;
+    const s = m.size / 130;
     const dark = theme === "dark";
     const pal = m.pal;
-    const time = t * (1 + m.shy * 1.5);
-    const N = 16;
-    const L = 74;
     const shy = m.shy;
+    const time = t * (1 + shy * 1.4);
+    const N = 18;
+    const TAIL = 66;
 
-    // spine of the tail: a travelling wave that grows toward the fin
+    // skin tones
+    const skin = dark ? "#ffd9c4" : "#f7c7aa";
+    const skinShade = dark ? "#eba88f" : "#dc9c80";
+    const skinLight = dark ? "#fff1e6" : "#ffe4d2";
+
+    // the tail's centre line: a gentle S that sways with the swimming rhythm
     const spine = [];
     for (let i = 0; i <= N; i += 1) {
       const u = i / N;
-      spine.push({ x: -u * L, y: Math.sin(u * 3.6 - time * 3.4 + m.phase) * (2 + 22 * u * u) * (0.85 + 0.4 * shy) });
+      spine.push({
+        x: Math.sin(u * 3.0 - time * 2.6 + m.phase) * (1.5 + 13 * u) + u * u * 9 * (m.phase > 3 ? -1 : 1),
+        y: 2 + u * TAIL,
+      });
     }
     const tip = spine[N];
-    const prev = spine[N - 2];
-    const tipAng = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-    const flutter = Math.sin(time * 3.4 + m.phase + 1.2) * 0.35;
+    const before = spine[N - 2];
+    const tipAng = Math.atan2(tip.y - before.y, tip.x - before.x);
+    const flutter = Math.sin(time * 3 + m.phase + 1) * 0.28;
+
+    const sw1 = Math.sin(time * 1.5 + m.phase) * 3;
+    const sw2 = Math.sin(time * 1.9 + m.phase + 1.3) * 4;
+    const sw3 = Math.sin(time * 2.3 + m.phase + 2.1) * 4;
 
     ctx.save();
     ctx.translate(m.x, m.y + Math.sin(t * 1.1 + m.phase) * 2.5);
     ctx.scale(m.dir * s, s);
-    const PITCH = 0.95;
-    ctx.rotate(m.tilt - PITCH);
-    ctx.globalAlpha = dark ? 0.96 : 0.88;
-
-    // soft glow around her
-    bioAura(96, 54, pal.glow, t, m.phase);
-
-    // ---- hair, behind everything: three flowing strands -----------------
-    // Each strand is sampled finely and painted in three whole passes (shadow,
-    // colour, highlight) so the joints stay smooth instead of looking beaded.
+    ctx.rotate(m.tilt * 0.6 + 0.1);
+    ctx.globalAlpha = dark ? 0.97 : 0.9;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    const HJ = 18;
-    for (let k = 0; k < 3; k += 1) {
-      const pts = [[33, -9 + k * 2.2]];
-      for (let j = 1; j <= HJ; j += 1) {
-        const f = j / HJ;
-        pts.push([
-          33 - f * (98 - k * 6),
-          -9 + k * 2.2 + Math.sin(time * 2.1 - f * 11 + m.phase + k * 1.1) * (1.2 + f * 17) + f * (15 + k * 8) * (1 - shy * 0.3),
-        ]);
-      }
-      const widthAt = (j) => Math.max(2, (26 - k * 5) * Math.pow(1 - j / (HJ + 2), 0.8));
-      const pass = (color, extra, scale, dy) => {
-        ctx.strokeStyle = color;
-        for (let j = 1; j <= HJ; j += 1) {
-          ctx.lineWidth = Math.max(0.6, widthAt(j) * scale + extra);
-          ctx.beginPath();
-          ctx.moveTo(pts[j - 1][0], pts[j - 1][1] + dy * widthAt(j));
-          ctx.lineTo(pts[j][0], pts[j][1] + dy * widthAt(j));
-          ctx.stroke();
-        }
-      };
-      pass(pal.hairDark, 1.4, 1, 0);
-      pass(pal.hair, 0, 1, 0);
-      pass(pal.hairLight, 0, 0.2, -0.18);
-    }
 
-    // ---- tail ------------------------------------------------------------
-    const tg = ctx.createLinearGradient(0, 0, -L, 0);
-    tg.addColorStop(0, pal.tailA);
-    tg.addColorStop(1, pal.tailB);
+    bioAura(70, 78, pal.glow, t, m.phase);
 
-    const top = [];
-    const bot = [];
-    for (let i = 0; i <= N; i += 1) {
-      const a = spine[Math.max(0, i - 1)];
-      const b = spine[Math.min(N, i + 1)];
-      let nx = -(b.y - a.y);
-      let ny = b.x - a.x;
-      const l = Math.hypot(nx, ny) || 1;
-      nx /= l;
-      ny /= l;
-      const u = i / N;
-      const w = 1.3 + 10.5 * Math.pow(1 - u, 0.9);
-      top.push([spine[i].x + nx * w, spine[i].y + ny * w]);
-      bot.push([spine[i].x - nx * w, spine[i].y - ny * w]);
-    }
+    // ---- long wavy hair behind her -----------------------------------------------
+    const mane = ctx.createLinearGradient(0, -64, 0, 16);
+    mane.addColorStop(0, pal.hair);
+    mane.addColorStop(1, pal.hairDark);
+    ctx.fillStyle = mane;
+    ctx.beginPath();
+    ctx.moveTo(0, -63);
+    ctx.bezierCurveTo(18, -65, 31 + sw1, -49, 33 + sw1, -31);
+    ctx.bezierCurveTo(37 + sw2, -18, 28 + sw2 * 1.2, -4, 35 + sw2 * 1.5, 10 + sw3);
+    ctx.bezierCurveTo(27, 5, 22, -6, 14, -12);
+    ctx.lineTo(-14, -12);
+    ctx.bezierCurveTo(-22, -6, -27, 5, -35 - sw2 * 1.5, 10 - sw3);
+    ctx.bezierCurveTo(-28 - sw2 * 1.2, -4, -37 - sw2, -18, -33 - sw1, -31);
+    ctx.bezierCurveTo(-31 - sw1, -49, -18, -65, 0, -63);
+    ctx.closePath();
+    ctx.fill();
 
-    // tail fin: two translucent lobes with ribs, fluttering
-    ctx.save();
-    ctx.translate(tip.x, tip.y);
-    ctx.rotate(tipAng + flutter * 0.4);
-    ctx.globalAlpha *= 0.8;
-    const fg = ctx.createLinearGradient(0, 0, 40, 0);
-    fg.addColorStop(0, pal.tailB);
-    fg.addColorStop(1, pal.fin);
-    ctx.fillStyle = fg;
+    // curls and highlights in the mane
+    ctx.strokeStyle = pal.hairLight;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha *= 0.75;
     for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(-2, 0);
-      ctx.bezierCurveTo(8, side * 6, 24, side * 22, 40, side * (30 + flutter * 8));
-      ctx.bezierCurveTo(36, side * 12, 26, side * 4, 18, 0);
+      ctx.moveTo(side * 18, -50);
+      ctx.bezierCurveTo(side * (27 + sw1), -40, side * (22 + sw2), -26, side * (28 + sw2), -14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(side * 12, -30);
+      ctx.bezierCurveTo(side * (22 + sw2), -22, side * (17 + sw3), -10, side * (24 + sw3), 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha /= 0.75;
+
+    // curled ends
+    ctx.strokeStyle = pal.hair;
+    ctx.lineWidth = 3.4;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(side * (33 + sw2 * 1.4), 12 + sw3, 4.4, side > 0 ? 3.4 : -0.3, side > 0 ? 6.5 : 2.8);
+      ctx.stroke();
+    }
+
+    // ---- tail fin: two big translucent lobes ------------------------------------
+    ctx.save();
+    ctx.translate(tip.x, tip.y);
+    ctx.rotate(tipAng - Math.PI / 2);
+    for (const side of [-1, 1]) {
+      const fgr = ctx.createLinearGradient(0, 0, side * 30, 34);
+      fgr.addColorStop(0, pal.tailB);
+      fgr.addColorStop(0.45, pal.fin);
+      fgr.addColorStop(1, "rgba(255,255,255,0.55)");
+      ctx.fillStyle = fgr;
+      ctx.globalAlpha *= 0.92;
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.bezierCurveTo(side * 12, 4, side * 34 + flutter * 12, 14, side * 34 + flutter * 16, 38);
+      ctx.bezierCurveTo(side * 24, 30 + flutter * 6, side * 10, 22, 0, 12);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.globalAlpha /= 0.92;
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
       ctx.lineWidth = 0.9;
-      for (let r = 1; r <= 3; r += 1) {
+      for (let r = 1; r <= 4; r += 1) {
         ctx.beginPath();
-        ctx.moveTo(2, 0);
-        ctx.quadraticCurveTo(14 + r * 4, side * r * 5, 32 + r * 2, side * (10 + r * 6));
+        ctx.moveTo(side * 1.5, 2);
+        ctx.quadraticCurveTo(side * (8 + r * 5), 8 + r * 3, side * (12 + r * 5.4) + flutter * 6, 14 + r * 5.6);
         ctx.stroke();
       }
     }
     ctx.restore();
 
-    // small side fins at the hip
-    ctx.save();
-    ctx.globalAlpha *= 0.7;
-    ctx.fillStyle = pal.fin;
-    const hip = spine[3];
-    ctx.beginPath();
-    ctx.moveTo(hip.x, hip.y - 7);
-    ctx.quadraticCurveTo(hip.x - 14, hip.y - 20 + Math.sin(time * 3 + m.phase) * 3, hip.x - 24, hip.y - 12);
-    ctx.quadraticCurveTo(hip.x - 12, hip.y - 10, hip.x - 4, hip.y - 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // tail body, with a thin dark edge and a lit top edge for depth
-    ctx.fillStyle = tg;
+    // ---- tail body with scales -------------------------------------------------------
+    const top = [];
+    const bot = [];
+    const widthAt = (u) => 1.6 + 8.6 * Math.pow(1 - u, 0.85);
+    for (let i = 0; i <= N; i += 1) {
+      const a1 = spine[Math.max(0, i - 1)];
+      const b1 = spine[Math.min(N, i + 1)];
+      let nx = -(b1.y - a1.y);
+      let ny = b1.x - a1.x;
+      const l = Math.hypot(nx, ny) || 1;
+      nx /= l;
+      ny /= l;
+      const w = widthAt(i / N);
+      top.push([spine[i].x + nx * w, spine[i].y + ny * w]);
+      bot.push([spine[i].x - nx * w, spine[i].y - ny * w]);
+    }
+    const tgr = ctx.createLinearGradient(0, 0, 0, TAIL);
+    tgr.addColorStop(0, pal.tailA);
+    tgr.addColorStop(1, pal.tailB);
+    ctx.fillStyle = tgr;
     ctx.beginPath();
     ctx.moveTo(top[0][0], top[0][1]);
     for (let i = 1; i <= N; i += 1) ctx.lineTo(top[i][0], top[i][1]);
     for (let i = N; i >= 0; i -= 1) ctx.lineTo(bot[i][0], bot[i][1]);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "rgba(10, 20, 50, 0.3)";
+    ctx.strokeStyle = "rgba(6, 40, 50, 0.3)";
     ctx.lineWidth = 0.9;
     ctx.stroke();
+
+    // scales: rows of small overlapping arcs
+    ctx.strokeStyle = "rgba(255,255,255,0.34)";
+    ctx.lineWidth = 0.9;
+    for (let i = 2; i < N - 1; i += 1) {
+      const w = widthAt(i / N);
+      const cx = spine[i].x;
+      const cy = spine[i].y;
+      const cols = w > 6 ? 3 : w > 3.4 ? 2 : 1;
+      for (let c = 0; c < cols; c += 1) {
+        const off = (c - (cols - 1) / 2) * w * 0.8 + (i % 2 ? w * 0.2 : -w * 0.2);
+        ctx.beginPath();
+        ctx.arc(cx + off, cy - w * 0.15, w * 0.46, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      }
+    }
+
+    // belly highlight and sparkles
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(top[1][0], top[1][1]);
     for (let i = 2; i < N - 3; i += 1) ctx.lineTo(top[i][0], top[i][1]);
     ctx.stroke();
     ctx.restore();
+    const spark = [];
+    for (let i = 3; i < N - 2; i += 3) spark.push([spine[i].x, spine[i].y]);
+    bioDots(spark, pal.glow, t, m.phase, 0.6);
 
-    // scales: small arcs across the tail
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-    ctx.lineWidth = 0.9;
-    for (let i = 2; i < N - 2; i += 2) {
-      const w = 1.3 + 10.5 * Math.pow(1 - i / N, 0.9);
+    // ---- waist frill: three leaf fins like a sash ----------------------------------
+    ctx.fillStyle = pal.fin;
+    ctx.globalAlpha *= 0.9;
+    for (const [fx, ang, len] of [[-5, -0.9, 14], [0, 0, 16], [5, 0.9, 14]]) {
+      ctx.save();
+      ctx.translate(fx, 3);
+      ctx.rotate(ang + Math.sin(time * 2 + fx) * 0.08);
       ctx.beginPath();
-      ctx.arc(spine[i].x + 1, spine[i].y, w * 0.95, Math.PI * 0.5, Math.PI * 1.5, true);
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(5, 4, 5, len - 4, 0, len);
+      ctx.bezierCurveTo(-5, len - 4, -5, 4, 0, 0);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.5)";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 1);
+      ctx.lineTo(0, len - 2);
       ctx.stroke();
+      ctx.restore();
     }
+    ctx.globalAlpha /= 0.9;
 
-    // shimmer along the tail
-    const dots = [];
-    for (let i = 2; i < N - 1; i += 2) dots.push([spine[i].x, spine[i].y]);
-    bioDots(dots, pal.glow, t, m.phase, 0.6);
-
-    // ---- torso ---------------------------------------------------------------
-    const skin = dark ? "#ffd8c4" : "#f6c4a8";
-    const skinShade = dark ? "#e9a98f" : "#d99a7c";
-    const skinLight = dark ? "#fff0e4" : "#ffe2cf";
-    const tg2 = ctx.createLinearGradient(0, -10, 0, 8);
-    tg2.addColorStop(0, skinLight);
-    tg2.addColorStop(0.45, skin);
-    tg2.addColorStop(1, skinShade);
-    ctx.fillStyle = tg2;
+    // ---- torso -------------------------------------------------------------------------
+    const tor = ctx.createLinearGradient(-8, 0, 8, 0);
+    tor.addColorStop(0, skinShade);
+    tor.addColorStop(0.35, skinLight);
+    tor.addColorStop(1, skin);
+    ctx.fillStyle = tor;
     ctx.beginPath();
-    ctx.moveTo(-2, -7);
-    ctx.quadraticCurveTo(14, -11, 28, -8);
-    ctx.lineTo(28, 5);
-    ctx.quadraticCurveTo(14, 8, -2, 7);
+    ctx.moveTo(-8.6, -32);
+    ctx.quadraticCurveTo(-6.4, -14, -5.8, 3);
+    ctx.lineTo(5.8, 3);
+    ctx.quadraticCurveTo(6.4, -14, 8.6, -32);
     ctx.closePath();
     ctx.fill();
+    // neck
     ctx.fillStyle = skinShade;
+    ctx.fillRect(-3.4, -38, 6.8, 9);
+    // navel
+    ctx.strokeStyle = "rgba(160, 80, 70, 0.4)";
+    ctx.lineWidth = 0.7;
     ctx.beginPath();
-    ctx.moveTo(0, 3);
-    ctx.quadraticCurveTo(14, 6, 28, 3);
-    ctx.lineTo(28, 5);
-    ctx.quadraticCurveTo(14, 8, 0, 7);
-    ctx.closePath();
-    ctx.fill();
-
-    // shell top
-    ctx.fillStyle = pal.hair;
-    ctx.beginPath();
-    ctx.arc(21, -3.4, 4.6, 0, TAU);
-    ctx.arc(21, 2.4, 4.2, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.arc(21, -3.4, 4.6, 0.3, 2.6);
+    ctx.moveTo(-1, -5);
+    ctx.quadraticCurveTo(0, -3.8, 1, -5);
     ctx.stroke();
 
-    // ---- arms ------------------------------------------------------------
-    const bobArm = Math.sin(time * 2.2 + m.phase) * 2;
-    const arm = (sx, sy, hx, hy, bend) => {
-      ctx.strokeStyle = skinShade;
-      ctx.lineWidth = 4.8;
+    // ---- shell top ---------------------------------------------------------------------
+    for (const side of [-1, 1]) {
+      const sg = ctx.createRadialGradient(side * 4.6, -23, 1, side * 4.6, -21, 8);
+      sg.addColorStop(0, "rgba(255,255,255,0.55)");
+      sg.addColorStop(0.35, pal.shell);
+      sg.addColorStop(1, pal.shell);
+      ctx.fillStyle = sg;
       ctx.beginPath();
-      ctx.moveTo(sx, sy + 0.7);
-      ctx.quadraticCurveTo((sx + hx) / 2 + bend, (sy + hy) / 2 + 3.7, hx, hy + 0.7);
-      ctx.stroke();
-      ctx.strokeStyle = skin;
-      ctx.lineWidth = 3.8;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo((sx + hx) / 2 + bend, (sy + hy) / 2 + 3, hx, hy);
-      ctx.stroke();
+      ctx.moveTo(side * 0.8, -17.5);
+      ctx.quadraticCurveTo(side * 3, -29, side * 8.4, -25);
+      ctx.quadraticCurveTo(side * 10, -18, side * 0.8, -17.5);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 0.6;
+      for (let r = 0; r < 4; r += 1) {
+        ctx.beginPath();
+        ctx.moveTo(side * 0.8, -17.8);
+        ctx.quadraticCurveTo(side * (3 + r * 1.9), -22 - r * 0.8, side * (4.6 + r * 1.7), -26 + r * 1.2);
+        ctx.stroke();
+      }
+    }
+
+    // ---- arms and hands ------------------------------------------------------------------
+    const bob = Math.sin(time * 2.1 + m.phase) * 1.6;
+    const wv = Math.sin(time * 6 + m.phase) * 0.35 * m.wave;
+
+    const hand = (hx, hy, ang) => {
       ctx.fillStyle = skin;
       ctx.beginPath();
       ctx.arc(hx, hy, 2.5, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 1.1;
+      for (let f = -2; f <= 1; f += 1) {
+        const fa = ang + (f + 0.5) * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx + Math.cos(fa) * 5.6, hy + Math.sin(fa) * 5.6);
+        ctx.stroke();
+      }
     };
 
-    // far arm
-    if (shy > 0.5) arm(22, -4, 35, -3, -4);
-    else arm(22, -4, 30 + bobArm * 0.4, 7, 2);
+    const arm = (sx, sy, ex, ey, hx, hy) => {
+      ctx.strokeStyle = skinShade;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 0.6);
+      ctx.quadraticCurveTo(ex, ey + 0.8, hx, hy + 0.6);
+      ctx.stroke();
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(ex, ey, hx, hy);
+      ctx.stroke();
+      hand(hx, hy, Math.atan2(hy - ey, hx - sx));
+    };
 
-    // near arm: reaches toward a fish, covers the face when shy, else rests
+    // the far arm (left in local space): relaxed, or cupped to the cheek when shy
+    if (shy > 0.5) arm(-8.4, -30, -16, -34, -9, -42);
+    else arm(-8.4, -30, -17, -20 + bob, -27, -14 + bob * 0.8);
+
+    // the near arm (right): reaching for a fish, waving at a big friend, or resting
     if (shy > 0.5) {
-      arm(24, 0, 37, -1.5, 5);
+      arm(8.4, -30, 16, -34, 9, -42);
+    } else if (m.wave > 0.35) {
+      arm(8.4, -30, 20, -38, 25 + wv * 12, -52 + wv * 4);
     } else if (m.reach > 0.2) {
-      arm(24, -2, 24 + m.reachX * m.reach, -2 + m.reachY * m.reach, 3);
+      arm(8.4, -30, 8.4 + m.reachX * 0.5 * m.reach + 6, -30 + m.reachY * 0.5 * m.reach, 8.4 + m.reachX * m.reach, -30 + m.reachY * m.reach);
     } else {
-      arm(24, -1, 12, 9 + bobArm, -3);
+      arm(8.4, -30, 17, -20 - bob, 27, -14 - bob * 0.8);
     }
 
-    // ---- head: a front-facing, human face ------------------------------------
-    // The body glides pitched upward, and the head is turned back upright so
-    // she looks out of the water toward the viewer.
+    // ---- locks of hair falling over the shoulders -----------------------------------------
+    ctx.fillStyle = pal.hair;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 10.6, -44);
+      ctx.bezierCurveTo(side * (17 + sw1 * 0.4), -36, side * (14 + sw2 * 0.4), -26, side * (17 + sw2 * 0.5), -14);
+      ctx.bezierCurveTo(side * (12 + sw3 * 0.3), -18, side * 9.6, -30, side * 9, -42);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // ---- the head: a big, friendly storybook face ----------------------------------------
     ctx.save();
-    ctx.translate(37, -9);
-    ctx.rotate((PITCH - m.tilt) * 0.82 + shy * 0.22);
+    ctx.translate(0, -47);
+    ctx.rotate(Math.sin(time * 1.2 + m.phase) * 0.04 + shy * 0.08 * m.dir);
+    ctx.scale(1.38, 1.38);
 
-    // neck
-    ctx.fillStyle = skinShade;
-    ctx.beginPath();
-    ctx.moveTo(-3.4, 7);
-    ctx.lineTo(3.4, 7);
-    ctx.lineTo(4.2, 17);
-    ctx.lineTo(-4.2, 17);
-    ctx.closePath();
-    ctx.fill();
-
-    // long hair behind the head
-    ctx.fillStyle = pal.hairDark;
-    ctx.beginPath();
-    ctx.ellipse(0, 0.5, 10.2, 12.4, 0, 0, TAU);
-    ctx.fill();
-
-    // the face: an egg shape that narrows to the chin
     const facePath = () => {
       ctx.beginPath();
       ctx.moveTo(0, -11);
-      ctx.bezierCurveTo(6.6, -11, 8.8, -5, 8.3, 0);
-      ctx.bezierCurveTo(7.9, 5.6, 4.7, 10.2, 0, 11.8);
-      ctx.bezierCurveTo(-4.7, 10.2, -7.9, 5.6, -8.3, 0);
-      ctx.bezierCurveTo(-8.8, -5, -6.6, -11, 0, -11);
+      ctx.bezierCurveTo(6.8, -11, 9, -5, 8.6, 0.5);
+      ctx.bezierCurveTo(8.2, 6, 4.8, 10.2, 0, 11.6);
+      ctx.bezierCurveTo(-4.8, 10.2, -8.2, 6, -8.6, 0.5);
+      ctx.bezierCurveTo(-9, -5, -6.8, -11, 0, -11);
       ctx.closePath();
     };
 
-    const fgr = ctx.createRadialGradient(-1.6, -3, 1, 0, 0.5, 13);
+    const fgr = ctx.createRadialGradient(-1.5, -3, 1, 0, 1, 13);
     fgr.addColorStop(0, skinLight);
-    fgr.addColorStop(0.55, skin);
+    fgr.addColorStop(0.6, skin);
     fgr.addColorStop(1, skinShade);
     ctx.fillStyle = fgr;
     facePath();
     ctx.fill();
 
-    // soft shading down both sides of the face, and under the chin
+    // ears hidden by hair; a soft shade at the jaw
     ctx.save();
     facePath();
     ctx.clip();
-    const sg = ctx.createLinearGradient(-9, 0, 9, 0);
-    sg.addColorStop(0, "rgba(150, 70, 60, 0.30)");
-    sg.addColorStop(0.24, "rgba(150, 70, 60, 0)");
-    sg.addColorStop(0.76, "rgba(150, 70, 60, 0)");
-    sg.addColorStop(1, "rgba(150, 70, 60, 0.26)");
-    ctx.fillStyle = sg;
-    ctx.fillRect(-10, -12, 20, 26);
-    const cg = ctx.createLinearGradient(0, 4, 0, 12);
-    cg.addColorStop(0, "rgba(150, 70, 60, 0)");
-    cg.addColorStop(1, "rgba(150, 70, 60, 0.22)");
-    ctx.fillStyle = cg;
-    ctx.fillRect(-10, 4, 20, 9);
+    const jg = ctx.createLinearGradient(0, 3, 0, 12);
+    jg.addColorStop(0, "rgba(160, 80, 70, 0)");
+    jg.addColorStop(1, "rgba(160, 80, 70, 0.2)");
+    ctx.fillStyle = jg;
+    ctx.fillRect(-10, 3, 20, 10);
     ctx.restore();
 
-    // side locks falling past the cheeks
-    ctx.fillStyle = pal.hair;
+    // big eyes
     for (const side of [-1, 1]) {
+      const ex = side * 3.9;
+      const ey = -1.2;
+      if (shy > 0.5) {
+        // happy closed eyes: smiling arcs with lashes
+        ctx.strokeStyle = "#3a1a2c";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(ex - 2.5, ey + 0.4);
+        ctx.quadraticCurveTo(ex, ey - 2.4, ex + 2.5, ey + 0.4);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 2.9, 3.5, 0, 0, TAU);
+        ctx.fill();
+        const ig = ctx.createRadialGradient(ex + 0.2, ey - 1, 0.2, ex, ey, 3);
+        ig.addColorStop(0, "#d9ffff");
+        ig.addColorStop(0.4, pal.eye);
+        ig.addColorStop(1, "#1d4a7a");
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey + 0.1, 2.35, 3.05, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#08121f";
+        ctx.beginPath();
+        ctx.ellipse(ex, ey + 0.2, 1.15, 1.75, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex + 0.85, ey - 1.15, 0.85, 0, TAU);
+        ctx.arc(ex - 0.8, ey + 1, 0.4, 0, TAU);
+        ctx.fill();
+        // upper lid with a lash flick
+        ctx.strokeStyle = "rgba(42, 18, 40, 0.92)";
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 2.9, ey + 0.6);
+        ctx.quadraticCurveTo(ex, ey - 4.1, ex + side * 2.9, ey + 0.5);
+        ctx.lineTo(ex + side * 3.7, ey - 0.4);
+        ctx.stroke();
+      }
+      // brow
+      ctx.strokeStyle = pal.hairDark;
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
-      ctx.moveTo(side * 8.9, -4);
-      ctx.bezierCurveTo(side * 11.2, 1, side * 10.6, 6, side * 9, 9.6);
-      ctx.bezierCurveTo(side * 8.9, 5.4, side * 8.2, 2.4, side * 8, -2);
-      ctx.closePath();
+      ctx.moveTo(ex - side * 2.8, -6.6 - shy * 0.4);
+      ctx.quadraticCurveTo(ex, -8.2 - shy * 0.6, ex + side * 3, -6.4);
+      ctx.stroke();
+    }
+
+    // tiny nose
+    ctx.strokeStyle = "rgba(170, 85, 75, 0.7)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(-0.9, 3.6);
+    ctx.quadraticCurveTo(0, 4.5, 0.9, 3.6);
+    ctx.stroke();
+
+    // a happy open smile (closed and sweet when shy)
+    if (shy > 0.5) {
+      ctx.strokeStyle = "#c2395f";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-2.6, 6.8);
+      ctx.quadraticCurveTo(0, 9, 2.6, 6.8);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#8b1b38";
+      ctx.beginPath();
+      ctx.moveTo(-3.6, 6.4);
+      ctx.quadraticCurveTo(0, 7.4, 3.6, 6.4);
+      ctx.quadraticCurveTo(2.4, 10.6, 0, 10.6);
+      ctx.quadraticCurveTo(-2.4, 10.6, -3.6, 6.4);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-2.9, 6.9);
+      ctx.quadraticCurveTo(0, 7.8, 2.9, 6.9);
+      ctx.quadraticCurveTo(0, 8.4, -2.9, 6.9);
+      ctx.fill();
+      ctx.fillStyle = "#ee6f8e";
+      ctx.beginPath();
+      ctx.ellipse(0, 9.6, 1.6, 0.9, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = "#c2395f";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-3.6, 6.4);
+      ctx.quadraticCurveTo(0, 7.4, 3.6, 6.4);
+      ctx.stroke();
+    }
+
+    // rosy cheeks
+    for (const side of [-1, 1]) {
+      const bl = ctx.createRadialGradient(side * 6.2, 4, 0, side * 6.2, 4, 3.8);
+      bl.addColorStop(0, "rgba(255, 105, 140, " + (0.32 + shy * 0.4) + ")");
+      bl.addColorStop(1, "rgba(255, 105, 140, 0)");
+      ctx.fillStyle = bl;
+      ctx.beginPath();
+      ctx.arc(side * 6.2, 4, 3.8, 0, TAU);
       ctx.fill();
     }
 
-    // centre-parted hair over the forehead
-    const hg = ctx.createLinearGradient(-9, -12, 9, 0);
+    // side-swept bangs with a curl
+    const hg = ctx.createLinearGradient(-9, -13, 9, 2);
     hg.addColorStop(0, pal.hairDark);
     hg.addColorStop(0.5, pal.hair);
     hg.addColorStop(1, pal.hairLight);
     ctx.fillStyle = hg;
     ctx.beginPath();
-    ctx.moveTo(-9.4, 3);
-    ctx.bezierCurveTo(-12, -14, 12, -14, 9.4, 3);
-    ctx.bezierCurveTo(8.6, -3, 5.6, -8.4, 0.4, -9.4);
-    ctx.bezierCurveTo(-5.6, -8.2, -8.4, -3, -9.4, 3);
+    ctx.moveTo(-9.8, 4);
+    ctx.bezierCurveTo(-12.4, -15, 12.4, -15, 10.2, 4);
+    ctx.bezierCurveTo(9, -3.4, 5, -8.6, -0.4, -8);
+    ctx.bezierCurveTo(-4.6, -7.6, -8.6, -3, -9.8, 4);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = pal.hairLight;
     ctx.globalAlpha *= 0.75;
-    ctx.lineWidth = 0.7;
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.moveTo(-6.4, -8.4);
-    ctx.quadraticCurveTo(0, -12.2, 6.4, -8.4);
+    ctx.moveTo(-6.6, -9);
+    ctx.quadraticCurveTo(0, -13.2, 6.8, -8.6);
     ctx.stroke();
     ctx.globalAlpha /= 0.75;
 
-    // pearls at the parting
+    // a little sea-leaf hair ornament
+    ctx.fillStyle = pal.fin;
     for (let i = 0; i < 3; i += 1) {
-      const px = 2.4 + i * 2.5;
-      const py = -9.4 + i * 1.4;
-      ctx.fillStyle = "#fffaf2";
+      ctx.save();
+      ctx.translate(-7.6, -9.4);
+      ctx.rotate(-0.9 + i * 0.55);
       ctx.beginPath();
-      ctx.arc(px, py, 1.15, 0, TAU);
+      ctx.ellipse(0, -4.4, 1.7, 4.6, 0, 0, TAU);
       ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.beginPath();
-      ctx.arc(px - 0.3, py - 0.35, 0.36, 0, TAU);
-      ctx.fill();
+      ctx.restore();
     }
-
-    // brows: soft arches, lifted a little when she is shy
-    ctx.strokeStyle = pal.hairDark;
-    ctx.lineCap = "round";
-    ctx.globalAlpha *= 0.8;
-    ctx.lineWidth = 0.75;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(side * 6.3, -3.2);
-      ctx.quadraticCurveTo(side * 4, -5.4 - shy * 0.8, side * 1.3, -4.2 - shy * 1.2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha /= 0.8;
-
-    // eyes
-    for (const side of [-1, 1]) {
-      const ex = side * 3.5;
-      const ey = -1.1;
-      if (shy > 0.45) {
-        // lowered lids with lashes
-        ctx.strokeStyle = "#2a1228";
-        ctx.lineWidth = 1.05;
-        ctx.beginPath();
-        ctx.moveTo(ex - 2.7, ey - 0.2);
-        ctx.quadraticCurveTo(ex, ey + 1.9, ex + 2.7, ey - 0.2);
-        ctx.stroke();
-        ctx.lineWidth = 0.6;
-        for (let i = 0; i < 3; i += 1) {
-          const lx = ex - 1.6 + i * 1.6;
-          ctx.beginPath();
-          ctx.moveTo(lx, ey + 0.9);
-          ctx.lineTo(lx + side * 0.25, ey + 2.1);
-          ctx.stroke();
-        }
-      } else {
-        // white, iris, pupil and catch-lights
-        ctx.fillStyle = "#fdf8f4";
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, 2.8, 1.75, side * 0.1, 0, TAU);
-        ctx.fill();
-        const ig = ctx.createRadialGradient(ex + 0.3, ey - 0.5, 0.15, ex, ey, 1.7);
-        ig.addColorStop(0, "#ffffff");
-        ig.addColorStop(0.35, pal.eye);
-        ig.addColorStop(1, "#14234f");
-        ctx.fillStyle = ig;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 1.5, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = "#0a0614";
-        ctx.beginPath();
-        ctx.arc(ex, ey, 0.72, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(ex + 0.55, ey - 0.6, 0.45, 0, TAU);
-        ctx.arc(ex - 0.5, ey + 0.35, 0.22, 0, TAU);
-        ctx.fill();
-        // upper lashes with a flick at the outer corner, and a lid crease
-        ctx.strokeStyle = "rgba(42, 18, 40, 0.9)";
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(ex - side * 2.8, ey + 0.05);
-        ctx.quadraticCurveTo(ex, ey - 2.5, ex + side * 2.8, ey - 0.05);
-        ctx.lineTo(ex + side * 3.5, ey - 0.8);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(120, 60, 60, 0.22)";
-        ctx.lineWidth = 0.4;
-        ctx.beginPath();
-        ctx.moveTo(ex - side * 2.4, ey - 1.7);
-        ctx.quadraticCurveTo(ex, ey - 3.2, ex + side * 2.5, ey - 1.5);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(40, 18, 40, 0.5)";
-        ctx.lineWidth = 0.45;
-        ctx.beginPath();
-        ctx.moveTo(ex - side * 2.2, ey + 1.25);
-        ctx.quadraticCurveTo(ex, ey + 2, ex + side * 2.3, ey + 1.1);
-        ctx.stroke();
-      }
-    }
-
-    // nose: a lit bridge, soft shadow at the sides, tip and nostrils
-    ctx.strokeStyle = "rgba(170, 85, 75, 0.2)";
-    ctx.lineWidth = 0.9;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(side * 1.5, 0.2);
-      ctx.quadraticCurveTo(side * 1.9, 2.6, side * 1.5, 3.9);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "rgba(255, 240, 228, 0.5)";
+    ctx.fillStyle = pal.shell;
     ctx.beginPath();
-    ctx.ellipse(0, 3.2, 0.7, 1.5, 0, 0, TAU);
+    ctx.arc(-7.6, -9.2, 1.5, 0, TAU);
     ctx.fill();
-    ctx.strokeStyle = "rgba(150, 70, 70, 0.55)";
-    ctx.lineWidth = 0.6;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(side * 1.15, 4.4, 0.7, 0.3, 2.6);
-      ctx.stroke();
-    }
-
-    // lips with a cupid's bow, a fuller lower lip and a glint
-    ctx.fillStyle = "#c4466f";
-    ctx.beginPath();
-    ctx.moveTo(-3.4, 7.4);
-    ctx.quadraticCurveTo(-1.8, 5.8, 0, 6.5);
-    ctx.quadraticCurveTo(1.8, 5.8, 3.4, 7.4);
-    ctx.quadraticCurveTo(0, 8, -3.4, 7.4);
-    ctx.fill();
-    const lg = ctx.createLinearGradient(0, 7.4, 0, 10.4);
-    lg.addColorStop(0, "#e45e86");
-    lg.addColorStop(1, "#f58aa8");
-    ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.moveTo(-3.2, 7.6);
-    ctx.quadraticCurveTo(0, 11, 3.2, 7.6);
-    ctx.quadraticCurveTo(0, 8.2, -3.2, 7.6);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
-    ctx.beginPath();
-    ctx.ellipse(0.4, 8.8, 1.1, 0.38, 0, 0, TAU);
-    ctx.fill();
-
-    // blush on both cheeks, stronger when shy
-    for (const side of [-1, 1]) {
-      const bl = ctx.createRadialGradient(side * 5.4, 3.6, 0, side * 5.4, 3.6, 3.6);
-      bl.addColorStop(0, "rgba(255, 105, 145, " + (0.28 + shy * 0.45) + ")");
-      bl.addColorStop(1, "rgba(255, 105, 145, 0)");
-      ctx.fillStyle = bl;
-      ctx.beginPath();
-      ctx.arc(side * 5.4, 3.6, 3.6, 0, TAU);
-      ctx.fill();
-    }
-
-    // cool rim light on one edge, like water-filtered sunlight
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.strokeStyle = "rgba(170, 245, 255, 0.3)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(7.6, -4);
-    ctx.bezierCurveTo(8.7, 1, 6.2, 8, 2, 11.2);
-    ctx.stroke();
-    ctx.restore();
 
     ctx.restore();
 
