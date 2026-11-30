@@ -2866,7 +2866,7 @@
       x: dir > 0 ? -150 : W + 150,
       y,
       baseY: y,
-      size: W < 640 ? rand(76, 90) : rand(92, 112),
+      size: W < 640 ? rand(88, 104) : rand(118, 142),
       speed: rand(15, 22),
       phase: rand(0, TAU),
       pal: pick(MERMAID_PAL),
@@ -3038,45 +3038,42 @@
     ctx.save();
     ctx.translate(m.x, m.y + Math.sin(t * 1.1 + m.phase) * 2.5);
     ctx.scale(m.dir * s, s);
-    ctx.rotate(m.tilt);
+    const PITCH = 0.95;
+    ctx.rotate(m.tilt - PITCH);
     ctx.globalAlpha = dark ? 0.96 : 0.88;
 
     // soft glow around her
     bioAura(96, 54, pal.glow, t, m.phase);
 
     // ---- hair, behind everything: three flowing strands -----------------
+    // Each strand is sampled finely and painted in three whole passes (shadow,
+    // colour, highlight) so the joints stay smooth instead of looking beaded.
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    const HJ = 18;
     for (let k = 0; k < 3; k += 1) {
-      let px = 33;
-      let py = -9 + k * 2.2;
-      for (let j = 1; j <= 11; j += 1) {
-        const nx = 33 - j * (8.2 - k * 0.5);
-        const ny = -9 + k * 2.2 + Math.sin(time * 2.1 - j * 0.6 + m.phase + k * 1.1) * (1.2 + j * 1.3) + j * (0.8 + k * 0.5) * (1 - shy * 0.3);
-        const hw = Math.max(2, (15 - k * 3) * (1 - j / 12));
-        // shadowed underlayer gives the hair volume...
-        ctx.strokeStyle = pal.hairDark;
-        ctx.lineWidth = hw + 1.6;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(nx, ny);
-        ctx.stroke();
-        ctx.strokeStyle = pal.hair;
-        ctx.lineWidth = hw;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(nx, ny);
-        ctx.stroke();
-        // ...and a thin bright strand catches the light
-        ctx.strokeStyle = pal.hairLight;
-        ctx.lineWidth = Math.max(0.6, hw * 0.22);
-        ctx.beginPath();
-        ctx.moveTo(px, py - hw * 0.18);
-        ctx.lineTo(nx, ny - hw * 0.18);
-        ctx.stroke();
-        px = nx;
-        py = ny;
+      const pts = [[33, -9 + k * 2.2]];
+      for (let j = 1; j <= HJ; j += 1) {
+        const f = j / HJ;
+        pts.push([
+          33 - f * (98 - k * 6),
+          -9 + k * 2.2 + Math.sin(time * 2.1 - f * 11 + m.phase + k * 1.1) * (1.2 + f * 17) + f * (15 + k * 8) * (1 - shy * 0.3),
+        ]);
       }
+      const widthAt = (j) => Math.max(2, (26 - k * 5) * Math.pow(1 - j / (HJ + 2), 0.8));
+      const pass = (color, extra, scale, dy) => {
+        ctx.strokeStyle = color;
+        for (let j = 1; j <= HJ; j += 1) {
+          ctx.lineWidth = Math.max(0.6, widthAt(j) * scale + extra);
+          ctx.beginPath();
+          ctx.moveTo(pts[j - 1][0], pts[j - 1][1] + dy * widthAt(j));
+          ctx.lineTo(pts[j][0], pts[j][1] + dy * widthAt(j));
+          ctx.stroke();
+        }
+      };
+      pass(pal.hairDark, 1.4, 1, 0);
+      pass(pal.hair, 0, 1, 0);
+      pass(pal.hairLight, 0, 0.2, -0.18);
     }
 
     // ---- tail ------------------------------------------------------------
@@ -3247,191 +3244,254 @@
       arm(24, -1, 12, 9 + bobArm, -3);
     }
 
-    // ---- head: shaded face, almond eyes with lashes, lips, blush ------------------
-    const duck = shy * 0.35;
+    // ---- head: a front-facing, human face ------------------------------------
+    // The body glides pitched upward, and the head is turned back upright so
+    // she looks out of the water toward the viewer.
     ctx.save();
-    ctx.translate(36, -8 + shy * 2);
-    ctx.rotate(duck);
+    ctx.translate(37, -9);
+    ctx.rotate((PITCH - m.tilt) * 0.82 + shy * 0.22);
 
     // neck
     ctx.fillStyle = skinShade;
     ctx.beginPath();
-    ctx.moveTo(-5, 5);
-    ctx.lineTo(3, 5);
-    ctx.lineTo(4, 13);
-    ctx.lineTo(-6, 13);
+    ctx.moveTo(-3.4, 7);
+    ctx.lineTo(3.4, 7);
+    ctx.lineTo(4.2, 17);
+    ctx.lineTo(-4.2, 17);
     ctx.closePath();
     ctx.fill();
 
-    // hair behind the head
+    // long hair behind the head
     ctx.fillStyle = pal.hairDark;
     ctx.beginPath();
-    ctx.ellipse(-3, -1, 10, 11, 0, 0, TAU);
+    ctx.ellipse(0, 0.5, 10.2, 12.4, 0, 0, TAU);
     ctx.fill();
 
-    // face
-    const fgr = ctx.createRadialGradient(3.5, -2, 1, 0, 0, 12);
+    // the face: an egg shape that narrows to the chin
+    const facePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.bezierCurveTo(6.6, -11, 8.8, -5, 8.3, 0);
+      ctx.bezierCurveTo(7.9, 5.6, 4.7, 10.2, 0, 11.8);
+      ctx.bezierCurveTo(-4.7, 10.2, -7.9, 5.6, -8.3, 0);
+      ctx.bezierCurveTo(-8.8, -5, -6.6, -11, 0, -11);
+      ctx.closePath();
+    };
+
+    const fgr = ctx.createRadialGradient(-1.6, -3, 1, 0, 0.5, 13);
     fgr.addColorStop(0, skinLight);
     fgr.addColorStop(0.55, skin);
     fgr.addColorStop(1, skinShade);
     ctx.fillStyle = fgr;
-    ctx.beginPath();
-    ctx.ellipse(0.5, 0.5, 8.6, 9.6, 0, 0, TAU);
+    facePath();
     ctx.fill();
 
-    // chin and jaw shadow
-    ctx.fillStyle = "rgba(160, 80, 70, 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(0.5, 6, 7, 4.2, 0, 0, Math.PI);
-    ctx.fill();
+    // soft shading down both sides of the face, and under the chin
+    ctx.save();
+    facePath();
+    ctx.clip();
+    const sg = ctx.createLinearGradient(-9, 0, 9, 0);
+    sg.addColorStop(0, "rgba(150, 70, 60, 0.30)");
+    sg.addColorStop(0.24, "rgba(150, 70, 60, 0)");
+    sg.addColorStop(0.76, "rgba(150, 70, 60, 0)");
+    sg.addColorStop(1, "rgba(150, 70, 60, 0.26)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(-10, -12, 20, 26);
+    const cg = ctx.createLinearGradient(0, 4, 0, 12);
+    cg.addColorStop(0, "rgba(150, 70, 60, 0)");
+    cg.addColorStop(1, "rgba(150, 70, 60, 0.22)");
+    ctx.fillStyle = cg;
+    ctx.fillRect(-10, 4, 20, 9);
+    ctx.restore();
 
-    // ear
-    ctx.fillStyle = skinShade;
-    ctx.beginPath();
-    ctx.ellipse(-3.6, 1.2, 1.5, 2.3, 0.2, 0, TAU);
-    ctx.fill();
+    // side locks falling past the cheeks
+    ctx.fillStyle = pal.hair;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 8.9, -4);
+      ctx.bezierCurveTo(side * 11.2, 1, side * 10.6, 6, side * 9, 9.6);
+      ctx.bezierCurveTo(side * 8.9, 5.4, side * 8.2, 2.4, side * 8, -2);
+      ctx.closePath();
+      ctx.fill();
+    }
 
-    // hair cap and a side lock framing the cheek
-    const hg = ctx.createLinearGradient(-8, -10, 8, 0);
+    // centre-parted hair over the forehead
+    const hg = ctx.createLinearGradient(-9, -12, 9, 0);
     hg.addColorStop(0, pal.hairDark);
     hg.addColorStop(0.5, pal.hair);
     hg.addColorStop(1, pal.hairLight);
     ctx.fillStyle = hg;
     ctx.beginPath();
-    ctx.moveTo(-9, 2);
-    ctx.bezierCurveTo(-11, -12, 4, -14, 9.4, -3.4);
-    ctx.bezierCurveTo(5, -6.4, 0, -6.6, -3.4, -3.4);
-    ctx.bezierCurveTo(-4, -1, -4.6, 1.4, -4.2, 4);
-    ctx.bezierCurveTo(-7, 4.4, -8.4, 3.6, -9, 2);
+    ctx.moveTo(-9.4, 3);
+    ctx.bezierCurveTo(-12, -14, 12, -14, 9.4, 3);
+    ctx.bezierCurveTo(8.6, -3, 5.6, -8.4, 0.4, -9.4);
+    ctx.bezierCurveTo(-5.6, -8.2, -8.4, -3, -9.4, 3);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = pal.hairLight;
-    ctx.globalAlpha *= 0.7;
-    ctx.lineWidth = 0.8;
+    ctx.globalAlpha *= 0.75;
+    ctx.lineWidth = 0.7;
     ctx.beginPath();
-    ctx.moveTo(-6, -8);
-    ctx.quadraticCurveTo(0, -11.4, 6.4, -5.6);
+    ctx.moveTo(-6.4, -8.4);
+    ctx.quadraticCurveTo(0, -12.2, 6.4, -8.4);
     ctx.stroke();
-    ctx.globalAlpha /= 0.7;
+    ctx.globalAlpha /= 0.75;
 
-    // pearls in the hair
+    // pearls at the parting
     for (let i = 0; i < 3; i += 1) {
-      const px = -2.6 + i * 3.6;
-      const py = -8.8 + (i === 1 ? -1 : 0.4);
+      const px = 2.4 + i * 2.5;
+      const py = -9.4 + i * 1.4;
       ctx.fillStyle = "#fffaf2";
       ctx.beginPath();
-      ctx.arc(px, py, 1.25, 0, TAU);
+      ctx.arc(px, py, 1.15, 0, TAU);
       ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.beginPath();
-      ctx.arc(px - 0.35, py - 0.4, 0.4, 0, TAU);
+      ctx.arc(px - 0.3, py - 0.35, 0.36, 0, TAU);
       ctx.fill();
     }
 
-    // brow
+    // brows: soft arches, lifted a little when she is shy
     ctx.strokeStyle = pal.hairDark;
     ctx.lineCap = "round";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath();
-    ctx.moveTo(1.8, -3.6 - shy * 0.4);
-    ctx.quadraticCurveTo(4.6, -5.2 - shy * 0.8, 7.2, -3.8);
-    ctx.stroke();
-
-    if (shy > 0.45) {
-      // shy: closed, lowered lashes
-      ctx.strokeStyle = "#3b1d34";
-      ctx.lineWidth = 1.1;
+    ctx.globalAlpha *= 0.8;
+    ctx.lineWidth = 0.75;
+    for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(2, -1);
-      ctx.quadraticCurveTo(4.6, 1.2, 7.2, -0.8);
+      ctx.moveTo(side * 6.3, -3.2);
+      ctx.quadraticCurveTo(side * 4, -5.4 - shy * 0.8, side * 1.3, -4.2 - shy * 1.2);
       ctx.stroke();
-      ctx.lineWidth = 0.7;
-      for (let i = 0; i < 3; i += 1) {
+    }
+    ctx.globalAlpha /= 0.8;
+
+    // eyes
+    for (const side of [-1, 1]) {
+      const ex = side * 3.5;
+      const ey = -1.1;
+      if (shy > 0.45) {
+        // lowered lids with lashes
+        ctx.strokeStyle = "#2a1228";
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(3.2 + i * 1.7, 0.1 + (i === 1 ? 0.5 : 0));
-        ctx.lineTo(3.2 + i * 1.7 + 0.3, 1.4 + (i === 1 ? 0.5 : 0));
+        ctx.moveTo(ex - 2.7, ey - 0.2);
+        ctx.quadraticCurveTo(ex, ey + 1.9, ex + 2.7, ey - 0.2);
+        ctx.stroke();
+        ctx.lineWidth = 0.6;
+        for (let i = 0; i < 3; i += 1) {
+          const lx = ex - 1.6 + i * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(lx, ey + 0.9);
+          ctx.lineTo(lx + side * 0.25, ey + 2.1);
+          ctx.stroke();
+        }
+      } else {
+        // white, iris, pupil and catch-lights
+        ctx.fillStyle = "#fdf8f4";
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 2.8, 1.75, side * 0.1, 0, TAU);
+        ctx.fill();
+        const ig = ctx.createRadialGradient(ex + 0.3, ey - 0.5, 0.15, ex, ey, 1.7);
+        ig.addColorStop(0, "#ffffff");
+        ig.addColorStop(0.35, pal.eye);
+        ig.addColorStop(1, "#14234f");
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 1.5, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#0a0614";
+        ctx.beginPath();
+        ctx.arc(ex, ey, 0.72, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex + 0.55, ey - 0.6, 0.45, 0, TAU);
+        ctx.arc(ex - 0.5, ey + 0.35, 0.22, 0, TAU);
+        ctx.fill();
+        // upper lashes with a flick at the outer corner, and a lid crease
+        ctx.strokeStyle = "rgba(42, 18, 40, 0.9)";
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 2.8, ey + 0.05);
+        ctx.quadraticCurveTo(ex, ey - 2.5, ex + side * 2.8, ey - 0.05);
+        ctx.lineTo(ex + side * 3.5, ey - 0.8);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(120, 60, 60, 0.22)";
+        ctx.lineWidth = 0.4;
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 2.4, ey - 1.7);
+        ctx.quadraticCurveTo(ex, ey - 3.2, ex + side * 2.5, ey - 1.5);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(40, 18, 40, 0.5)";
+        ctx.lineWidth = 0.45;
+        ctx.beginPath();
+        ctx.moveTo(ex - side * 2.2, ey + 1.25);
+        ctx.quadraticCurveTo(ex, ey + 2, ex + side * 2.3, ey + 1.1);
         ctx.stroke();
       }
-    } else {
-      // open almond eye: white, glowing iris, pupil, two catch-lights
-      ctx.fillStyle = "#fdf7f2";
+    }
+
+    // nose: a lit bridge, soft shadow at the sides, tip and nostrils
+    ctx.strokeStyle = "rgba(170, 85, 75, 0.2)";
+    ctx.lineWidth = 0.9;
+    for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(4.5, -0.9, 2.8, 2, 0.05, 0, TAU);
-      ctx.fill();
-      const ig = ctx.createRadialGradient(4.9, -1.4, 0.2, 4.7, -0.9, 1.9);
-      ig.addColorStop(0, "#ffffff");
-      ig.addColorStop(0.35, pal.eye);
-      ig.addColorStop(1, "#14234f");
-      ctx.fillStyle = ig;
-      ctx.beginPath();
-      ctx.arc(4.8, -0.9, 1.75, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = "#0a0614";
-      ctx.beginPath();
-      ctx.arc(4.9, -0.9, 0.8, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(5.5, -1.6, 0.55, 0, TAU);
-      ctx.arc(4.1, -0.3, 0.28, 0, TAU);
-      ctx.fill();
-      // upper lash line with a little wing
-      ctx.strokeStyle = "#2a1228";
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(1.5, -1.2);
-      ctx.quadraticCurveTo(4.6, -3.7, 7.6, -1.6);
-      ctx.lineTo(8.6, -2.5);
+      ctx.moveTo(side * 1.5, 0.2);
+      ctx.quadraticCurveTo(side * 1.9, 2.6, side * 1.5, 3.9);
       ctx.stroke();
-      ctx.lineWidth = 0.6;
+    }
+    ctx.fillStyle = "rgba(255, 240, 228, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(0, 3.2, 0.7, 1.5, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(150, 70, 70, 0.55)";
+    ctx.lineWidth = 0.6;
+    for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(2, 0.4);
-      ctx.quadraticCurveTo(4.6, 1.5, 7, 0.4);
+      ctx.arc(side * 1.15, 4.4, 0.7, 0.3, 2.6);
       ctx.stroke();
     }
 
-    // nose
-    ctx.strokeStyle = "rgba(190, 100, 90, 0.6)";
-    ctx.lineWidth = 0.7;
+    // lips with a cupid's bow, a fuller lower lip and a glint
+    ctx.fillStyle = "#c4466f";
     ctx.beginPath();
-    ctx.moveTo(8, 1.4);
-    ctx.quadraticCurveTo(9.2, 2.8, 8, 3.2);
-    ctx.stroke();
-
-    // lips: a darker upper, a fuller lower, and a glint
-    ctx.fillStyle = "#d9577e";
-    ctx.beginPath();
-    ctx.moveTo(4.8, 5.4);
-    ctx.quadraticCurveTo(6.4, 4.4, 8, 5.3);
-    ctx.quadraticCurveTo(6.4, 5.7, 4.8, 5.4);
+    ctx.moveTo(-3.4, 7.4);
+    ctx.quadraticCurveTo(-1.8, 5.8, 0, 6.5);
+    ctx.quadraticCurveTo(1.8, 5.8, 3.4, 7.4);
+    ctx.quadraticCurveTo(0, 8, -3.4, 7.4);
     ctx.fill();
-    ctx.fillStyle = "#f07a9c";
+    const lg = ctx.createLinearGradient(0, 7.4, 0, 10.4);
+    lg.addColorStop(0, "#e45e86");
+    lg.addColorStop(1, "#f58aa8");
+    ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.moveTo(4.9, 5.5);
-    ctx.quadraticCurveTo(6.4, 7.4, 8, 5.4);
-    ctx.quadraticCurveTo(6.4, 5.9, 4.9, 5.5);
+    ctx.moveTo(-3.2, 7.6);
+    ctx.quadraticCurveTo(0, 11, 3.2, 7.6);
+    ctx.quadraticCurveTo(0, 8.2, -3.2, 7.6);
     ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.beginPath();
-    ctx.arc(6.5, 6.3, 0.35, 0, TAU);
+    ctx.ellipse(0.4, 8.8, 1.1, 0.38, 0, 0, TAU);
     ctx.fill();
 
-    // blush grows when she is shy
-    const bl = ctx.createRadialGradient(3.8, 3, 0, 3.8, 3, 3.8);
-    bl.addColorStop(0, "rgba(255, 110, 150, " + (0.3 + shy * 0.45) + ")");
-    bl.addColorStop(1, "rgba(255, 110, 150, 0)");
-    ctx.fillStyle = bl;
-    ctx.beginPath();
-    ctx.arc(3.8, 3, 3.8, 0, TAU);
-    ctx.fill();
+    // blush on both cheeks, stronger when shy
+    for (const side of [-1, 1]) {
+      const bl = ctx.createRadialGradient(side * 5.4, 3.6, 0, side * 5.4, 3.6, 3.6);
+      bl.addColorStop(0, "rgba(255, 105, 145, " + (0.28 + shy * 0.45) + ")");
+      bl.addColorStop(1, "rgba(255, 105, 145, 0)");
+      ctx.fillStyle = bl;
+      ctx.beginPath();
+      ctx.arc(side * 5.4, 3.6, 3.6, 0, TAU);
+      ctx.fill();
+    }
 
-    // rim light along the front of the face, like water-filtered sun
+    // cool rim light on one edge, like water-filtered sunlight
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.strokeStyle = "rgba(170, 245, 255, 0.35)";
+    ctx.strokeStyle = "rgba(170, 245, 255, 0.3)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(0.5, 0.5, 8.6, 9.6, 0, -1.0, 1.0);
+    ctx.moveTo(7.6, -4);
+    ctx.bezierCurveTo(8.7, 1, 6.2, 8, 2, 11.2);
     ctx.stroke();
     ctx.restore();
 
