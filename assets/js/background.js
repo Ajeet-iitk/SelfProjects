@@ -2376,7 +2376,8 @@
   function resize() {
     const prevW = W;
 
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    // 1.5 looks the same on a water scene and costs far fewer pixels than 2.
+    DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
 
@@ -3095,11 +3096,44 @@
 
   let errorCount = 0;
 
+  // Adaptive quality. If frames keep taking too long the scene first drops to
+  // 1x resolution, then to 30 fps, so slow phones and old laptops stay smooth.
+  let lowPower = false;
+  let halfRate = false;
+  let skipFrame = false;
+  let slowFrames = 0;
+  let sampleFrames = 0;
+
+  function watchPerformance(dtMs) {
+    if (halfRate) return;
+    sampleFrames += 1;
+    if (dtMs > 28) slowFrames += 1;
+    if (sampleFrames < 90) return;
+
+    const slow = slowFrames / sampleFrames > 0.4;
+    sampleFrames = 0;
+    slowFrames = 0;
+    if (!slow) return;
+
+    if (!lowPower) {
+      lowPower = true;
+      resize();
+    } else if (!halfRate) {
+      halfRate = true;
+    }
+  }
+
   function frame(now) {
     // Always queue the next frame first. One bad frame must never end the
     // animation for good, which is what an uncaught error used to do.
     raf = requestAnimationFrame(frame);
 
+    if (halfRate) {
+      skipFrame = !skipFrame;
+      if (skipFrame) return;
+    }
+
+    watchPerformance(now - last);
     const dt = Math.min(64, Math.max(0, now - last)) / 1000;
     last = now;
     const t = now / 1000;
