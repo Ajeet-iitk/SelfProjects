@@ -34,6 +34,7 @@
     food: '<circle cx="7" cy="7" r="1.6"/><circle cx="14" cy="9" r="1.6"/><circle cx="10" cy="15" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
     crew: '<circle cx="12" cy="8" r="4"/><path d="M8.5 7.5h7M9 14c-3 1-4 4-4 7M15 14c3 1 4 4 4 7M10 14l2 7 2-7"/>',
     grow: '<path d="M12 21V9M12 15c-4 0-6-3-6-7 4 0 6 3 6 7ZM12 12c3 0 5-2 5-5-3 0-5 2-5 5Z"/>',
+    mermaid: '<circle cx="12" cy="5" r="2.6"/><path d="M12 8c-3 3-3.5 6.5 0 9.5M12 8c1 2.5 4 3 5 6M9.5 20c1.2-1.4 2.2-1.4 3 0s1.9 1.4 3-.4"/>',
     drip: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
     music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
     eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -63,6 +64,7 @@
     // ---- reef ----------------------------------------------------------
     { zone: "reef", icon: "food", title: "Feed the fish", key: "Click", text: "Click empty water. Food sinks and nearby fish swim over to eat it." },
     { zone: "reef", icon: "fish", title: "Spooked fish", key: "Hover", text: "Sweep your cursor through the water and the school scatters." },
+    { zone: "reef", icon: "mermaid", title: "Shy mermaids", key: "Watch", text: "Mid-ocean mermaids drift to the fish and the turtles, but dart away if you come close." },
     { zone: "reef", icon: "crew", title: "Scuba crew", key: "Watch", text: "Divers patch cards and scrape reef growth off the page." },
     { zone: "reef", icon: "grow", title: "Growing reef", key: "Wait", text: "Lichen, barnacles and seagrass slowly creep over the page until the cleaners scrape them off." },
     { zone: "reef", icon: "drip", title: "Water drips", key: "Click", text: "Every click or tap plays a drip. Switch it off in the music panel." },

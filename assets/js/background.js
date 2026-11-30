@@ -2841,6 +2841,423 @@
     if (!watching() && rod) rod = null;
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
+  /* ------------------------------------------------------------------ */
+  /* shy mermaids (mid-ocean)                                             */
+  /* Two mermaids swim through the middle depths. They drift toward fish   */
+  /* and keep company with turtles and whales, but they are very shy:      */
+  /* come near with the cursor, or a shark, and they cover their faces and */
+  /* dart away.                                                            */
+  /* ------------------------------------------------------------------ */
+
+  const MERMAID_PAL = [
+    { tailA: "#35e0c8", tailB: "#7a5cff", fin: "#d2b6ff", hair: "#ff8fb8", glow: "90, 240, 220" },
+    { tailA: "#ff8fbd", tailB: "#ffc86b", fin: "#ffe3b0", hair: "#8a63ff", glow: "255, 170, 210" },
+    { tailA: "#4cc9f0", tailB: "#58f5c8", fin: "#bff8ff", hair: "#ffd27a", glow: "110, 230, 255" },
+  ];
+
+  let mermaids = [];
+  let mermaidTimer = 3;
+
+  function makeMermaid() {
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    const y = rand(H * 0.34, H * 0.6);
+    return {
+      dir,
+      x: dir > 0 ? -150 : W + 150,
+      y,
+      baseY: y,
+      size: W < 640 ? rand(76, 90) : rand(92, 112),
+      speed: rand(15, 22),
+      phase: rand(0, TAU),
+      pal: pick(MERMAID_PAL),
+      shy: 0,
+      tilt: 0,
+      reach: 0,
+      reachX: 0,
+      reachY: 0,
+      leaving: false,
+      entering: true,
+      bubbleT: rand(2, 6),
+    };
+  }
+
+  function mermaidTarget() {
+    // only the middle part of the dive; none near the surface or the abyss
+    if (scrollProgress < 0.14 || scrollProgress > 0.74) return 0;
+    return W < 640 ? 1 : 2;
+  }
+
+  function updateMermaids(dt, t) {
+    if (reduce.matches) return;
+
+    const want = mermaidTarget();
+    const alive = mermaids.filter((m) => !m.leaving).length;
+
+    mermaidTimer -= dt;
+    if (mermaidTimer <= 0) {
+      if (alive < want) mermaids.push(makeMermaid());
+      mermaidTimer = rand(2.5, 5);
+    }
+    if (alive > want) {
+      const m = mermaids.find((q) => !q.leaving);
+      if (m) m.leaving = true;
+    }
+
+    const on = pointerIsOn();
+
+    for (let i = mermaids.length - 1; i >= 0; i -= 1) {
+      const m = mermaids[i];
+
+      // ---- shyness: the pointer, a click nearby, or a shark ------------
+      let scare = 0;
+      let awayFromX = 0;
+      if (on) {
+        const d = Math.hypot(pointer.x - m.x, pointer.y - m.y);
+        if (d < 300) {
+          scare = 1 - d / 300;
+          awayFromX = pointer.x;
+        }
+      }
+      for (const c of deep) {
+        if (c.type !== "shark") continue;
+        const d = Math.hypot(c.x - m.x, c.y - m.y);
+        if (d < 340) {
+          const k = (1 - d / 340) * 0.85;
+          if (k > scare) {
+            scare = k;
+            awayFromX = c.x;
+          }
+        }
+      }
+      m.shy += (scare - m.shy) * Math.min(1, dt * 4);
+
+      let speedMul = 1;
+      let ty = m.baseY + Math.sin(t * 0.45 + m.phase) * 14;
+
+      if (scare > 0.06) {
+        // hide and flee: turn away and swim hard
+        if (Math.abs(m.x - awayFromX) > 24) m.dir = m.x < awayFromX ? -1 : 1;
+        speedMul = 1 + scare * 3.4;
+        const py = on ? pointer.y : m.y;
+        ty += (m.y > py ? 1 : -1) * 40 * scare;
+        m.reach += (0 - m.reach) * Math.min(1, dt * 6);
+      } else {
+        // friendly: drift toward the closest fish and reach for it
+        let best = null;
+        let bestD = 260;
+        for (const f of fish) {
+          if (f.size < 7) continue;
+          const d = Math.hypot(f.x - m.x, f.y - m.y);
+          if (d < bestD) {
+            bestD = d;
+            best = f;
+          }
+        }
+        if (best) {
+          ty += (best.y - ty) * 0.35;
+          const lx = (best.x - m.x) * m.dir;
+          const ly = best.y - m.y;
+          const len = Math.hypot(lx, ly) || 1;
+          const reachLen = Math.min(30, len);
+          m.reachX += ((lx / len) * reachLen - m.reachX) * Math.min(1, dt * 3);
+          m.reachY += ((ly / len) * reachLen - m.reachY) * Math.min(1, dt * 3);
+          m.reach += (1 - m.reach) * Math.min(1, dt * 2.5);
+          // nearby fish are curious and drift toward her
+          for (const f of fish) {
+            const d = Math.hypot(f.x - m.x, f.y - m.y);
+            if (d < 170 && d > 24) f.y += ((m.y - f.y) * 0.18) * dt;
+          }
+          speedMul = 0.7;
+        } else {
+          m.reach += (0 - m.reach) * Math.min(1, dt * 2);
+        }
+
+        // keep company with a turtle, whale or manta
+        for (const c of deep) {
+          if (c.type === "shark" || c.type === "angler") continue;
+          const d = Math.hypot(c.x - m.x, c.y - m.y);
+          if (d < 420) {
+            if (Math.abs(c.x - m.x) > 40) m.dir = c.dir;
+            ty += (c.y - c.size * 0.55 - ty) * 0.3;
+            speedMul = Math.min(speedMul, 0.85);
+            break;
+          }
+        }
+      }
+
+      if (m.leaving) {
+        m.dir = m.x < W * 0.5 ? -1 : 1;
+        speedMul = Math.max(speedMul, 2.2);
+      }
+
+      const vyBefore = m.y;
+      m.x += m.dir * m.speed * speedMul * dt;
+      m.y += (ty - m.y) * Math.min(1, dt * 1.6);
+      m.y = clamp(m.y, H * 0.2, H * 0.76);
+      const vy = (m.y - vyBefore) / Math.max(dt, 0.001);
+      m.tilt += (clamp(vy * 0.012, -0.4, 0.4) * m.dir - m.tilt) * Math.min(1, dt * 5);
+
+      if (m.entering && m.x > 40 && m.x < W - 40) m.entering = false;
+
+      // the odd bubble from a happy mermaid
+      m.bubbleT -= dt;
+      if (m.bubbleT <= 0 && m.shy < 0.3 && bubbles.length < 46) {
+        const b = makeBubble(m.y - 10);
+        b.x = m.x + m.dir * (m.size * 0.36);
+        b.y = m.y - 12;
+        bubbles.push(b);
+        m.bubbleT = rand(3, 8);
+      }
+
+      const margin = m.size * 1.6;
+      if (!m.entering && ((m.dir > 0 && m.x > W + margin) || (m.dir < 0 && m.x < -margin))) mermaids.splice(i, 1);
+    }
+  }
+
+  /** Draws one mermaid, facing +x in local space (mirrored by m.dir). */
+  function drawMermaid(m, t) {
+    const s = m.size / 100;
+    const dark = theme === "dark";
+    const pal = m.pal;
+    const time = t * (1 + m.shy * 1.5);
+    const N = 16;
+    const L = 74;
+    const shy = m.shy;
+
+    // spine of the tail: a travelling wave that grows toward the fin
+    const spine = [];
+    for (let i = 0; i <= N; i += 1) {
+      const u = i / N;
+      spine.push({ x: -u * L, y: Math.sin(u * 3.6 - time * 3.4 + m.phase) * (2 + 22 * u * u) * (0.85 + 0.4 * shy) });
+    }
+    const tip = spine[N];
+    const prev = spine[N - 2];
+    const tipAng = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+    const flutter = Math.sin(time * 3.4 + m.phase + 1.2) * 0.35;
+
+    ctx.save();
+    ctx.translate(m.x, m.y + Math.sin(t * 1.1 + m.phase) * 2.5);
+    ctx.scale(m.dir * s, s);
+    ctx.rotate(m.tilt);
+    ctx.globalAlpha = dark ? 0.96 : 0.88;
+
+    // soft glow around her
+    bioAura(96, 54, pal.glow, t, m.phase);
+
+    // ---- hair, behind everything: three flowing strands -----------------
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (let k = 0; k < 3; k += 1) {
+      let px = 33;
+      let py = -9 + k * 2.2;
+      for (let j = 1; j <= 11; j += 1) {
+        const nx = 33 - j * (8.2 - k * 0.5);
+        const ny = -9 + k * 2.2 + Math.sin(time * 2.1 - j * 0.6 + m.phase + k * 1.1) * (1.2 + j * 1.3) + j * (0.8 + k * 0.5) * (1 - shy * 0.3);
+        ctx.strokeStyle = pal.hair;
+        ctx.lineWidth = Math.max(2, (15 - k * 3) * (1 - j / 12));
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        px = nx;
+        py = ny;
+      }
+    }
+
+    // ---- tail ------------------------------------------------------------
+    const tg = ctx.createLinearGradient(0, 0, -L, 0);
+    tg.addColorStop(0, pal.tailA);
+    tg.addColorStop(1, pal.tailB);
+
+    const top = [];
+    const bot = [];
+    for (let i = 0; i <= N; i += 1) {
+      const a = spine[Math.max(0, i - 1)];
+      const b = spine[Math.min(N, i + 1)];
+      let nx = -(b.y - a.y);
+      let ny = b.x - a.x;
+      const l = Math.hypot(nx, ny) || 1;
+      nx /= l;
+      ny /= l;
+      const u = i / N;
+      const w = 1.3 + 10.5 * Math.pow(1 - u, 0.9);
+      top.push([spine[i].x + nx * w, spine[i].y + ny * w]);
+      bot.push([spine[i].x - nx * w, spine[i].y - ny * w]);
+    }
+
+    // tail fin: two translucent lobes with ribs, fluttering
+    ctx.save();
+    ctx.translate(tip.x, tip.y);
+    ctx.rotate(tipAng + flutter * 0.4);
+    ctx.globalAlpha *= 0.8;
+    const fg = ctx.createLinearGradient(0, 0, 40, 0);
+    fg.addColorStop(0, pal.tailB);
+    fg.addColorStop(1, pal.fin);
+    ctx.fillStyle = fg;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.bezierCurveTo(8, side * 6, 24, side * 22, 40, side * (30 + flutter * 8));
+      ctx.bezierCurveTo(36, side * 12, 26, side * 4, 18, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 0.9;
+      for (let r = 1; r <= 3; r += 1) {
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.quadraticCurveTo(14 + r * 4, side * r * 5, 32 + r * 2, side * (10 + r * 6));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // small side fins at the hip
+    ctx.save();
+    ctx.globalAlpha *= 0.7;
+    ctx.fillStyle = pal.fin;
+    const hip = spine[3];
+    ctx.beginPath();
+    ctx.moveTo(hip.x, hip.y - 7);
+    ctx.quadraticCurveTo(hip.x - 14, hip.y - 20 + Math.sin(time * 3 + m.phase) * 3, hip.x - 24, hip.y - 12);
+    ctx.quadraticCurveTo(hip.x - 12, hip.y - 10, hip.x - 4, hip.y - 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // tail body
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(top[0][0], top[0][1]);
+    for (let i = 1; i <= N; i += 1) ctx.lineTo(top[i][0], top[i][1]);
+    for (let i = N; i >= 0; i -= 1) ctx.lineTo(bot[i][0], bot[i][1]);
+    ctx.closePath();
+    ctx.fill();
+
+    // scales: small arcs across the tail
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineWidth = 0.9;
+    for (let i = 2; i < N - 2; i += 2) {
+      const w = 1.3 + 10.5 * Math.pow(1 - i / N, 0.9);
+      ctx.beginPath();
+      ctx.arc(spine[i].x + 1, spine[i].y, w * 0.95, Math.PI * 0.5, Math.PI * 1.5, true);
+      ctx.stroke();
+    }
+
+    // shimmer along the tail
+    const dots = [];
+    for (let i = 2; i < N - 1; i += 2) dots.push([spine[i].x, spine[i].y]);
+    bioDots(dots, pal.glow, t, m.phase, 0.6);
+
+    // ---- torso ---------------------------------------------------------------
+    const skin = dark ? "#ffd8c4" : "#f6c4a8";
+    const skinShade = dark ? "#f0b79f" : "#e3a98b";
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(-2, -7);
+    ctx.quadraticCurveTo(14, -11, 28, -8);
+    ctx.lineTo(28, 5);
+    ctx.quadraticCurveTo(14, 8, -2, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = skinShade;
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.quadraticCurveTo(14, 6, 28, 3);
+    ctx.lineTo(28, 5);
+    ctx.quadraticCurveTo(14, 8, 0, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // shell top
+    ctx.fillStyle = pal.hair;
+    ctx.beginPath();
+    ctx.arc(21, -3.4, 4.6, 0, TAU);
+    ctx.arc(21, 2.4, 4.2, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(21, -3.4, 4.6, 0.3, 2.6);
+    ctx.stroke();
+
+    // ---- arms ------------------------------------------------------------
+    const bobArm = Math.sin(time * 2.2 + m.phase) * 2;
+    const arm = (sx, sy, hx, hy, bend) => {
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo((sx + hx) / 2 + bend, (sy + hy) / 2 + 3, hx, hy);
+      ctx.stroke();
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2.5, 0, TAU);
+      ctx.fill();
+    };
+
+    // far arm
+    if (shy > 0.5) arm(22, -4, 35, -3, -4);
+    else arm(22, -4, 30 + bobArm * 0.4, 7, 2);
+
+    // near arm: reaches toward a fish, covers the face when shy, else rests
+    if (shy > 0.5) {
+      arm(24, 0, 37, -1.5, 5);
+    } else if (m.reach > 0.2) {
+      arm(24, -2, 24 + m.reachX * m.reach, -2 + m.reachY * m.reach, 3);
+    } else {
+      arm(24, -1, 12, 9 + bobArm, -3);
+    }
+
+    // ---- head ----------------------------------------------------------------
+    const duck = shy * 0.35;
+    ctx.save();
+    ctx.translate(36, -8 + shy * 2);
+    ctx.rotate(duck);
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.arc(0, 0, 8.4, 0, TAU);
+    ctx.fill();
+    // fringe of hair
+    ctx.fillStyle = pal.hair;
+    ctx.beginPath();
+    ctx.arc(-1, -2, 9, Math.PI * 0.95, Math.PI * 1.95);
+    ctx.fill();
+    // face
+    ctx.strokeStyle = "#3b1d34";
+    ctx.fillStyle = "#3b1d34";
+    ctx.lineWidth = 1.1;
+    if (shy > 0.45) {
+      ctx.beginPath();
+      ctx.arc(3.2, 0.2, 1.5, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(3.4, -0.4, 1.4, 1.9, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(3.9, -1.1, 0.55, 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255, 120, 150, " + (0.35 + shy * 0.4) + ")";
+    ctx.beginPath();
+    ctx.arc(4.4, 2.6, 1.9, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "#c2506f";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(6, 4, 1.2, 0.2, 2.6);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawMermaids(t) {
+    for (const m of mermaids) drawMermaid(m, t);
+  }
+
   function update(dt, t) {
     const on = pointerIsOn();
 
@@ -2848,6 +3265,7 @@
     const lightTarget = watching() ? 1 - scrollProgress * 0.94 : 1;
     watchLight += (lightTarget - watchLight) * Math.min(1, dt * 2.2);
     updateRod(dt);
+    updateMermaids(dt, t);
     updateTreats(dt);
 
     for (const f of fish) {
@@ -3063,6 +3481,7 @@
     drawRod(t);
     drawTreats(t);
     drawDivers(t);
+    drawMermaids(t);
 
     for (const c of deep) if (c.z >= 0.75) drawDeep(c, t);
 
