@@ -1,6 +1,6 @@
 name: Sync repo list
 on:
-  schedule: [{ cron: "17 * * * *" }]
+  schedule: [{ cron: "30 20 * * *" }] # daily at 02:00 IST (20:30 UTC)
   workflow_dispatch:
   push:
     branches: [main]

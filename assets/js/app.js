@@ -793,7 +793,7 @@
       return;
     }
 
-    // Preferred: a static snapshot refreshed hourly by a GitHub Action, so
+    // Preferred: a static snapshot refreshed daily by a GitHub Action, so
     // visitors never depend on GitHub's per-IP API rate limit.
     try {
       const snap = await fetch("assets/data/repos.json", { cache: "no-cache" });

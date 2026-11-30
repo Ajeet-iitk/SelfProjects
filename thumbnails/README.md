@@ -43,7 +43,7 @@ Writes `thumbnails/my-new-game.jpg` at 1280 × 800 using headless Chrome or Edge
 
 ## Automatic screenshots
 
-You do not have to copy screenshots here. Every hour a GitHub Action
+You do not have to copy screenshots here. Every day (around 02:00 IST) a GitHub Action
 (`.github/workflows/sync-repos.yml`) looks inside each public repository for a
 screenshot and saves the result in `assets/data/thumbs.json`. It checks, in order:
 
