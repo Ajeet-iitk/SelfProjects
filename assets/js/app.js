@@ -129,7 +129,7 @@
     projects: [],
     q: "",
     filter: "all",
-    sort: "featured",
+    sort: "newest",
     view: "grid",
     expanded: false,
   };
@@ -255,6 +255,7 @@
       stars: 0,
       pushedAt: "",
       order: index,
+      rand: Math.random(),
       shot: "",
       card: null,
     };
@@ -888,7 +889,9 @@
   function sortProjects() {
     const list = [...state.projects];
 
-    if (state.sort === "name") {
+    if (state.sort === "random") {
+      list.sort((a, b) => a.rand - b.rand);
+    } else if (state.sort === "name") {
       list.sort((a, b) => a.title.localeCompare(b.title));
     } else if (state.sort === "newest") {
       list.sort((a, b) => new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0) || a.order - b.order);
@@ -902,6 +905,31 @@
     }
 
     list.forEach((p) => dom.grid.appendChild(p.card.el));
+  }
+
+  /** Gives every card a fresh random position (kept until the next shuffle). */
+  function reshuffle() {
+    for (const p of state.projects) p.rand = Math.random();
+  }
+
+  /** Re-sorts, then lets the first visible cards drift in so the change is obvious. */
+  function shuffleShelf() {
+    state.sort = "random";
+    dom.sort.value = "random";
+    reshuffle();
+    sortProjects();
+    applyFilters();
+
+    let n = 0;
+    for (const p of state.projects) {
+      const el = p.card && p.card.el;
+      if (!el || el.hidden) continue;
+      el.style.setProperty("--j", String(Math.min(n, 12)));
+      el.classList.remove("rise");
+      void el.offsetWidth;
+      el.classList.add("rise");
+      n += 1;
+    }
   }
 
   function applyFilters() {
@@ -1129,10 +1157,24 @@
     });
 
     dom.sort.addEventListener("change", () => {
+      if (dom.sort.value === "random") {
+        shuffleShelf();
+        return;
+      }
       state.sort = dom.sort.value;
       sortProjects();
       applyFilters();
     });
+
+    const shuffleBtn = document.getElementById("shuffle");
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener("click", () => {
+        shuffleBtn.classList.remove("is-rolling");
+        void shuffleBtn.offsetWidth;
+        shuffleBtn.classList.add("is-rolling");
+        shuffleShelf();
+      });
+    }
 
     dom.clear.addEventListener("click", () => {
       state.q = "";

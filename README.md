@@ -2,7 +2,17 @@
 
 **[Open the live site](https://ajeet-iitk.github.io/SelfProjects/)**
 
-![Ajeet Hobby Arcade screenshot](screenshots/website.jpg)
+![Ajeet Hobby Arcade: the hero, drifting through a glowing reef](screenshots/website.jpg)
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/shelf.jpg" alt="The shelf of project cards with search, sort and filter chips"><br><sub><b>The shelf</b> — cards found on GitHub, with search, filters and a Random shuffle.</sub></td>
+    <td width="50%"><img src="screenshots/explore.jpg" alt="Things to explore: bubbles grouped by ocean depth"><br><sub><b>Things to explore</b> — a dive chart of hidden tricks, with a giant squid in the Abyss.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/marine-watch.jpg" alt="Marine Watch: the page fades away and only the ocean remains"><br><sub><b>Marine Watch</b> — the interface fades away; fish, divers and the music stay.</sub></td>
+  </tr>
+</table>
 
 
 A static portfolio page for GitHub hobby projects, wrapped in an interactive underwater
@@ -38,8 +48,8 @@ foreground layer where two idle cleaners hover, ready to scrape growth off the p
   while one diver drops food for the school. No HUD panel covers the water.
 - **Cursor ripples** — moving the pointer leaves expanding rings, and clicking makes a
   bigger splash with a small burst of bubbles.
-- **Bubble storms** — shake a phone, or move the mouse fast anywhere on a desktop, and
-  the screen fills with rising bubbles to the sound of `assets/audio/bubbles.mp3`. The
+- **Bubble storms** — shake a phone and the screen fills with rising bubbles to the
+  sound of `assets/audio/bubbles.mp3`. The
   sound is trimmed to the moment the bubbles fade, follows the click-sound switch and
   volume in the music panel, and reduced motion keeps only the sound.
 - **Creatures that notice the pointer** — small fish scatter, sharks turn and trail your
@@ -76,9 +86,27 @@ playing, the page still scrolls, and the diving crew becomes a documentary unit 
 viewfinder frame around the water. If you leave Marine Watch at the surface, the swimmer also
 releases food so the school gathers in front of the camera.
 
-Whip the cursor across the water here — or anywhere on a desktop — and the screen fills with
-rising bubbles. On a phone the same burst answers a shake; iOS asks for motion access on the
-first clean tap. Shaking works outside Marine Watch too.
+On a phone, shaking the device fills the screen with rising bubbles (iOS asks for motion
+access on the first clean tap). Shaking works outside Marine Watch too.
+
+In Marine Watch you can also cast a fishing rod, catch fish and feed your catch to the deep-sea
+creatures; the water gets darker the further you scroll.
+
+## The shelf
+
+The shelf opens sorted by **Recently updated** (newest push first). The Sort menu also offers
+**Featured**, **A → Z** and **Random**. The dice button next to it reshuffles into a new random
+order every time you press it. Long shelves fold behind a **Show more** button with a progress bar
+(and **Show fewer** to tuck them away again), searching always shows every match, and the filter
+chips narrow by type or tag.
+
+## Things to explore
+
+The "Things to explore" section is a dive chart: glowing bubbles grouped by ocean depth, each with
+a one-line note in a pinned panel and a button that launches the real feature. In the Abyss band a
+giant squid now and then marks a bubble and swipes at it; click the marked bubble (or the tentacle)
+to save it, or the squid's eye for an ink cloud. Add a new trick by adding one entry to `ITEMS` in
+`assets/js/explore.js`.
 
 ---
 
@@ -102,7 +130,8 @@ portfolio/
 │       ├── watch.js            Marine Watch mode, fishing HUD + documentary
 │       ├── depth.js            depth meter / ocean zones
 │       ├── float.js            floating interface (bob + pointer reactions)
-│       ├── burst.js            bubble storm on phone shake / fast cursor
+│       ├── burst.js            bubble storm on phone shake
+│       ├── explore.js          "Things to explore" dive chart + giant squid
 │       └── theme.js            reef / deep-sea theme toggle + water ripple
 ├── thumbnails/                 ← drop screenshots here
 │   └── README.md               naming rules
@@ -123,7 +152,7 @@ https://api.github.com/users/<owner>/repos?per_page=100&page=1&sort=updated
 ```
 
 Every repository that is public, not a fork, not archived and not empty is added to the
-shelf automatically, newest-pushed first among the non-featured cards. Curated entries in
+shelf automatically (the shelf opens sorted by most recently updated). Curated entries in
 `projects.js` are always kept and take priority; their metadata comes from the same list.
 The list is cached in `localStorage` for `cacheHours` (12 hours by default), storing only the
 handful of fields the cards need so even a large account stays well inside the storage quota.
@@ -314,4 +343,4 @@ wreck, ripples, deep-sea creatures, plankton, anemones) live in `PALETTES` at th
 `assets/js/background.js`. The scroll depths at which each deep-sea species appears are set in
 `DEEP_SPAWN_AT`, just below `makeBubble`. The floating interface is tuned with `GROUPS`
 (amplitude, rotation, pointer push and radius) at the top of `assets/js/float.js`. The hero
-copy and the "How this shelf works" section are plain HTML in `index.html`.
+copy is plain HTML in `index.html`.

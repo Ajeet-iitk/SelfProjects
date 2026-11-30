@@ -3638,3 +3638,41 @@ body.is-watching .nav {
   color: #ff9ec4;
   letter-spacing: 0.06em;
 }
+
+/* ---------- shuffle button (next to Sort) ---------- */
+.shuffle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass-1);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
+}
+
+.shuffle .i { width: 20px; height: 20px; }
+
+.shuffle:hover,
+.shuffle:focus-visible {
+  color: var(--mint);
+  border-color: var(--accent-30, var(--mint));
+  transform: translateY(-1px);
+}
+
+.shuffle.is-rolling .i {
+  animation: diceRoll 0.7s var(--ease);
+}
+
+@keyframes diceRoll {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(200deg) scale(1.25); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle.is-rolling .i { animation: none; }
+}
