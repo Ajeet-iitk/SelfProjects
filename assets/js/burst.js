@@ -263,6 +263,7 @@
   }
 
   function burst() {
+    if (window.Settings && !window.Settings.get("storm")) return;
     const now = performance.now();
     if (now - lastBurst < COOLDOWN_MS) return;
     lastBurst = now;

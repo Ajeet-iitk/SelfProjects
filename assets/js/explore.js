@@ -69,6 +69,7 @@
     { zone: "reef", icon: "music", title: "Music", key: "Player", text: "Seek, mute, and set separate volumes for music, whales and drips.", action: "music" },
 
     // ---- midnight zone -------------------------------------------------
+    { zone: "midnight", icon: "dive", title: "Dive Console", key: "Wheel", text: "Tap the ship's wheel in the navbar to tune every effect, sound and creature.", action: "console" },
     { zone: "midnight", icon: "eye", title: "Marine Watch", key: "W", text: "The page fades away. Just the ocean, with the music still playing.", action: "watch" },
     { zone: "midnight", icon: "frame", title: "Camera frame", key: "Watch", text: "A cinema frame: a diver drops food for the school as you descend.", action: "watch" },
     { zone: "midnight", icon: "hook", title: "Go fishing", key: "Rod", text: "In Marine Watch, cast a line and reel in whatever bites.", action: "watch" },
@@ -104,6 +105,7 @@
     music: () => click("#player-open"),
     watch: () => click("[data-watch-toggle]"),
     sub: () => click("#sub-toggle"),
+    console: () => click("#settings-btn"),
     shelf: toShelf,
     dive: () =>
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }),
@@ -123,6 +125,7 @@
     shelf: "Go to the shelf",
     dive: "Dive to the bottom",
     sonar: "Try the sonar",
+    console: "Open the console",
   };
 
   /* ----- build ---------------------------------------------------------- */
@@ -338,7 +341,7 @@
       clearTimeout(timer);
       timer = setTimeout(
         () => {
-          if (inView && !document.hidden && !busy) attack();
+          if (inView && !document.hidden && !busy && (!window.Settings || window.Settings.get("squid"))) attack();
           else if (inView) schedule(6000);
         },
         ms == null ? 16000 + Math.random() * 12000 : ms

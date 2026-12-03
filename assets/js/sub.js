@@ -221,7 +221,7 @@
     if (typing()) return;
 
     const k = e.key.toLowerCase();
-    if (k === "s") {
+    if (k === "s" && (!window.Settings || window.Settings.get("keys"))) {
       if (active) surface();
       else dive();
     }

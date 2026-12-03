@@ -168,6 +168,9 @@
   let deep = [];
   let deepTimer = 1;
   let food = [];
+
+  // Settings (the Dive Console). Everything defaults to on.
+  const fx = (k) => !window.Settings || window.Settings.get(k);
   let watchLight = 1; // 1 = full daylight, falls toward 0 as Marine Watch dives
   let scrollProgress = 0;
   let scrollPx = 0;
@@ -727,7 +730,7 @@
   }
 
   function pointerIsOn() {
-    return !reduce.matches && pointer.active && performance.now() - pointer.at < 4200;
+    return !reduce.matches && fx("pointer") && pointer.active && performance.now() - pointer.at < 4200;
   }
 
   function makeDeep(type) {
@@ -2220,7 +2223,7 @@
   function drawFrontDivers(t) {
     if (!frontCtx) return;
     clearFrontDiver();
-    if (!frontDivers.length) return;
+    if (!frontDivers.length || !fx("divers")) return;
 
     const alpha = diverAlpha();
     if (alpha <= 0.01) return;
@@ -2705,7 +2708,8 @@
     const prevW = W;
 
     // 1.5 looks the same on a water scene and costs far fewer pixels than 2.
-    DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
+    const quality = window.Settings ? window.Settings.get("quality") : "auto";
+    DPR = Math.min(window.devicePixelRatio || 1, quality === "high" ? 2 : quality === "low" || lowPower ? 1 : 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
 
@@ -2739,7 +2743,7 @@
   /* ------------------------------------------------------------------ */
 
   function addRipple(x, y, scale) {
-    if (reduce.matches) return;
+    if (reduce.matches || !fx("ripples")) return;
     ripples.push({
       x,
       y,
@@ -3362,8 +3366,8 @@
 
     ctx.save();
     ctx.globalAlpha = Math.max(0.06, watchLight * watchLight);
-    drawRays(t);
-    drawCaustics(t);
+    if (fx("rays")) drawRays(t);
+    if (fx("caustics")) drawCaustics(t);
     ctx.restore();
 
     if (farSprite) ctx.drawImage(farSprite, 0, H - farH + reefH * 0.1, W, farH);
@@ -3380,23 +3384,25 @@
     }
 
     // the distant giants drift behind everything else
-    for (const c of deep) if (c.z < 0.45) drawDeep(c, t);
+    if (fx("deep")) for (const c of deep) if (c.z < 0.45) drawDeep(c, t);
 
-    drawManta(t);
-    drawJellyfishAll(t);
+    if (fx("jellies")) {
+      drawManta(t);
+      drawJellyfishAll(t);
+    }
 
-    for (const c of deep) if (c.z >= 0.45 && c.z < 0.75) drawDeep(c, t);
+    if (fx("deep")) for (const c of deep) if (c.z >= 0.45 && c.z < 0.75) drawDeep(c, t);
 
     // fish behind the reef
-    for (const f of fish) drawFish(f, t);
+    if (fx("fish")) for (const f of fish) drawFish(f, t);
     drawFood();
     drawRod(t);
     drawTreats(t);
-    drawDivers(t);
+    if (fx("divers")) drawDivers(t);
 
-    for (const c of deep) if (c.z >= 0.75) drawDeep(c, t);
+    if (fx("deep")) for (const c of deep) if (c.z >= 0.75) drawDeep(c, t);
 
-    drawKelp(t);
+    if (fx("kelp")) drawKelp(t);
 
     if (reefSprite) {
       ctx.globalAlpha = theme === "dark" ? 0.92 : 0.8;
@@ -3404,11 +3410,11 @@
       ctx.globalAlpha = 1;
     }
 
-    drawPlankton(t);
+    if (fx("particles")) drawPlankton(t);
 
     // marine snow
     ctx.fillStyle = `rgba(${P.snow}, ${P.snowAlpha})`;
-    for (const s of snow) {
+    if (fx("particles")) for (const s of snow) {
       ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(t * 0.8 + s.phase));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, TAU);
@@ -3416,8 +3422,8 @@
     }
     ctx.globalAlpha = 1;
 
-    drawBubbles();
-    drawRipples();
+    if (fx("particles")) drawBubbles();
+    if (fx("ripples")) drawRipples();
   }
 
   function drawJellyfishAll(t) {
@@ -3435,7 +3441,7 @@
   let sampleFrames = 0;
 
   function watchPerformance(dtMs) {
-    if (halfRate) return;
+    if (halfRate || (window.Settings && window.Settings.get("quality") !== "auto")) return;
     sampleFrames += 1;
     if (dtMs > 28) slowFrames += 1;
     if (sampleFrames < 90) return;
@@ -3499,7 +3505,7 @@
 
   function start() {
     if (raf) return;
-    if (reduce.matches) {
+    if (reduce.matches || !fx("animate")) {
       renderStatic();
       return;
     }
@@ -3597,7 +3603,7 @@
       }
 
       if (!onUi) {
-        dropFood(e.clientX, e.clientY);
+        if (fx("feed")) dropFood(e.clientX, e.clientY);
         lastRipple = performance.now();
         travel = 0;
         return;
@@ -3698,6 +3704,21 @@
       start();
     }
   });
+
+  if (window.Settings) {
+    window.Settings.on("quality", () => {
+      lowPower = false;
+      halfRate = false;
+      resize();
+    });
+    window.Settings.on("animate", (on) => {
+      if (on) start();
+      else {
+        stop();
+        renderStatic();
+      }
+    });
+  }
 
   resize();
   renderStatic();

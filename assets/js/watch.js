@@ -93,6 +93,6 @@
       return;
     }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-    if (e.key.toLowerCase() === "w") set(!isOn());
+    if (e.key.toLowerCase() === "w" && (!window.Settings || window.Settings.get("keys"))) set(!isOn());
   });
 })();

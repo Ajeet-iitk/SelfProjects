@@ -1141,6 +1141,7 @@
   /* ------------------------------------------------------------------ */
 
   function sonarPing() {
+    if (window.Settings && !window.Settings.get("sonar")) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = dom.search.getBoundingClientRect();
     const ox = box.left + box.width / 2;

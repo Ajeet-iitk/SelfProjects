@@ -195,8 +195,10 @@
     }
   }
 
+  const floatOn = () => !window.Settings || window.Settings.get("float");
+
   function start() {
-    if (raf || reduce.matches || document.hidden) return;
+    if (raf || reduce.matches || document.hidden || !floatOn()) return;
     for (const s of items) s.el.setAttribute("data-float", "on");
     lastT = 0;
     raf = requestAnimationFrame(frame);
@@ -245,7 +247,7 @@
   /* ------------------------------------------------------------------ */
 
   function applyMotionPreference() {
-    if (reduce.matches) {
+    if (reduce.matches || !floatOn()) {
       stop();
       settle();
     } else {
@@ -254,6 +256,7 @@
   }
 
   reduce.addEventListener("change", applyMotionPreference);
+  if (window.Settings) window.Settings.on("float", applyMotionPreference);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
     else start();
