@@ -158,6 +158,8 @@
   let manta = null;
   let mantaTimer = 12;
   let reefSprite = null;
+  let farSprite = null;
+  let farH = 0;
   let reefH = 0;
   let plankton = [];
   let divers = [];
@@ -508,7 +510,86 @@
       g.fill();
     }
 
+    // ---- depth and texture, baked once (zero cost per frame) ----------------
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+
+    // soft light and shadow patches break up the flat colour
+    for (let i = 0; i < 34; i += 1) {
+      const bx = rand(0, W);
+      const by = rand(reefH * 0.3, reefH);
+      const br = rand(40, 130);
+      const lit = i % 3 === 0;
+      const bgr = g.createRadialGradient(bx, by, 0, bx, by, br);
+      bgr.addColorStop(0, lit ? "rgba(130, 225, 235, 0.10)" : "rgba(0, 10, 16, 0.22)");
+      bgr.addColorStop(1, "rgba(0, 0, 0, 0)");
+      g.fillStyle = bgr;
+      g.fillRect(bx - br, by - br, br * 2, br * 2);
+    }
+
+    // light from above on the upper edges, falling into shadow toward the bottom
+    const shade = g.createLinearGradient(0, reefH * 0.38, 0, reefH);
+    shade.addColorStop(0, "rgba(150, 235, 245, 0.16)");
+    shade.addColorStop(0.28, "rgba(150, 235, 245, 0)");
+    shade.addColorStop(1, "rgba(0, 8, 14, 0.42)");
+    g.fillStyle = shade;
+    g.fillRect(0, 0, W, reefH);
+
+    // fine grain, like sediment and rock
+    const tile = document.createElement("canvas");
+    tile.width = 96;
+    tile.height = 96;
+    const tg = tile.getContext("2d");
+    const grain = tg.createImageData(96, 96);
+    for (let i = 0; i < grain.data.length; i += 4) {
+      const v = Math.random() * 150;
+      grain.data[i] = v;
+      grain.data[i + 1] = v;
+      grain.data[i + 2] = v;
+      grain.data[i + 3] = Math.random() * 24;
+    }
+    tg.putImageData(grain, 0, 0);
+    g.fillStyle = g.createPattern(tile, "repeat");
+    g.fillRect(0, 0, W, reefH);
+    g.restore();
+
     reefSprite = sprite;
+
+    // ---- a hazy far ridge behind the creatures: atmospheric depth -------------
+    farH = clamp(H * 0.5, 260, 520);
+    const far = document.createElement("canvas");
+    far.width = Math.max(1, Math.round(W * DPR));
+    far.height = Math.max(1, Math.round(farH * DPR));
+    const fg = far.getContext("2d");
+    fg.scale(DPR, DPR);
+    const ridge = (base, amp, seed, color) => {
+      fg.fillStyle = color;
+      fg.beginPath();
+      fg.moveTo(0, farH);
+      for (let x = 0; x <= W; x += 14) {
+        const y =
+          base +
+          Math.sin(x / W * 3.1 + seed) * amp +
+          Math.sin(x / W * 8.3 + seed * 2.2) * amp * 0.38 +
+          Math.sin(x / W * 19 + seed * 0.7) * amp * 0.12;
+        fg.lineTo(x, y);
+      }
+      fg.lineTo(W, farH);
+      fg.closePath();
+      fg.fill();
+    };
+    const dk = theme === "dark";
+    ridge(farH * 0.34, 34, 1.2, dk ? "rgba(26, 92, 118, 0.11)" : "rgba(80, 160, 180, 0.14)");
+    ridge(farH * 0.5, 30, 4.1, dk ? "rgba(14, 66, 88, 0.18)" : "rgba(50, 130, 152, 0.18)");
+    // fade the ridges into the water at the top
+    fg.globalCompositeOperation = "destination-in";
+    const ff = fg.createLinearGradient(0, 0, 0, farH);
+    ff.addColorStop(0, "rgba(0,0,0,0)");
+    ff.addColorStop(0.35, "rgba(0,0,0,1)");
+    ff.addColorStop(1, "rgba(0,0,0,1)");
+    fg.fillStyle = ff;
+    fg.fillRect(0, 0, W, farH);
+    farSprite = far;
   }
 
   /* ------------------------------------------------------------------ */
@@ -773,6 +854,13 @@
     ctx.beginPath();
     ctx.ellipse(0, 0, 10, 5.6, 0, 0, TAU);
     ctx.fillStyle = f.color;
+    ctx.fill();
+
+    // darker back, for volume
+    ctx.globalAlpha = f.alpha * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(0, -1.4, 9.6, 4.2, 0, Math.PI, TAU);
+    ctx.fillStyle = "rgba(2, 18, 28, 0.9)";
     ctx.fill();
 
     // belly sheen
@@ -3037,6 +3125,8 @@
     drawRays(t);
     drawCaustics(t);
     ctx.restore();
+
+    if (farSprite) ctx.drawImage(farSprite, 0, H - farH + reefH * 0.1, W, farH);
 
     // Marine Watch night: less light the deeper you scroll. Drawn before the
     // creatures so their bioluminescence stands out against it.

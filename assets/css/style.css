@@ -3676,3 +3676,59 @@ body.is-watching .nav {
 @media (prefers-reduced-motion: reduce) {
   .shuffle.is-rolling .i { animation: none; }
 }
+
+/* ==========================================================================
+   Depth and texture, kept light: a static film grain over the scene, and
+   layered shadows + inner highlights on the interface. No filters, no
+   animation, nothing that costs a frame.
+   ========================================================================== */
+
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+:root[data-theme="light"] .ambient::after { opacity: 0.05; }
+
+/* project cards: a lit top edge, a soft contact shadow, a gentle lift */
+.card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -24px 40px -30px rgba(0, 0, 0, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 22px 44px -26px rgba(0, 6, 12, 0.75);
+}
+
+.card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -24px 40px -30px rgba(0, 0, 0, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 30px 56px -24px rgba(0, 8, 14, 0.85),
+    0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+/* buttons read as raised and polished rather than flat */
+.btn--primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mint) 100%, #fff 16%), var(--mint) 55%, color-mix(in srgb, var(--mint) 100%, #000 14%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(0, 60, 40, 0.25),
+    0 10px 28px -12px var(--accent-35);
+}
+
+.btn--ghost {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* glass panels */
+.topbar.is-scrolled,
+.dive__panel,
+.dive__zone {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -26px rgba(0, 0, 0, 0.7);
+}
