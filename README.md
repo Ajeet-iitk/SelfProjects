@@ -34,9 +34,14 @@ foreground layer where two idle cleaners hover, ready to scrape growth off the p
   plus a soft caustic shimmer near the surface.
 - **Schools of fish** across three depth layers, plus jellyfish and the occasional manta ray.
 - **Coral, kelp, starfish, urchins, anemones and a sunken ship** along the sea floor.
-- **Deep-sea visitors** that join as you scroll: a turtle, then sharks, a whale and glowing
-  anglerfish. Each species enters at its own scroll depth, and going back up lets them swim
-  away again.
+- **Marine life that joins as you scroll**, each species at its own depth, leaving again when
+  you scroll back up:
+  - near the surface: dolphins that swim in arcing curves, and shy seahorses;
+  - mid-water: sea turtles, sharks and a curious octopus that tucks its tentacles and darts
+    away from the cursor;
+  - the deep: a whale, glowing anglerfish and schools of lanternfish with rows of light.
+  Fish, jellyfish and the larger animals are shaded (dark backs, pale bellies, scales,
+  translucent bells), not flat silhouettes.
 - **Scuba-diver easter eggs** near the top of the page: a welder patching a floating card, a
   mechanic tightening a drifting gear and a swimmer checking on the fish. Two idle cleaners
   hover at the edges, then swim across the copy to scrape lichen and seagrass off headings,
@@ -98,7 +103,26 @@ The shelf opens sorted by **Recently updated** (newest push first). The Sort men
 **Featured**, **A → Z** and **Random**. The dice button next to it reshuffles into a new random
 order every time you press it. Long shelves fold behind a **Show more** button with a progress bar
 (and **Show fewer** to tuck them away again), searching always shows every match, and the filter
-chips narrow by type or tag.
+chips narrow by type or tag. Typing in the search box keeps only the matching repos on the shelf
+(they glow as a sonar ring pings out) and hides the rest.
+
+## Dive Console (settings)
+
+The ship's-wheel button in the navbar opens the Dive Console, a settings panel that rises out of
+the deep and darkens from turquoise to black as you read down it. Its contents bob gently like they
+are in water. Nearly everything is on by default and each choice is remembered on the device.
+
+- **Presets**: Full ocean, Calm cove and Still water (battery saver).
+- **Look**: night/day water, light rays, shimmer, film grain, depth meter, floating interface,
+  reef growth, cursor ripples.
+- **Life**: fish, jellyfish and manta, deep giants, scuba crew, bubbles and plankton, seaweed,
+  reacting to the cursor, click to feed, giant squid raids.
+- **Sound**: music, whale songs and click-drip on/off and volume, and the phone bubble storm.
+- **Engine**: quality (Auto/High/Low), freeze the scene, keyboard shortcuts, sonar ping, plus
+  buttons for Marine Watch and the submarine.
+
+Every effect reads its switch from `window.Settings` (`assets/js/settings.js`). To add a setting,
+add a default, one row in `PANEL`, and check `Settings.get("yourKey")` where the effect runs.
 
 ## Things to explore
 
@@ -132,6 +156,7 @@ portfolio/
 │       ├── float.js            floating interface (bob + pointer reactions)
 │       ├── burst.js            bubble storm on phone shake
 │       ├── explore.js          "Things to explore" dive chart + giant squid
+│       ├── settings.js         Dive Console settings panel + the Settings store
 │       └── theme.js            reef / deep-sea theme toggle + water ripple
 ├── thumbnails/                 ← drop screenshots here
 │   └── README.md               naming rules

@@ -55,7 +55,7 @@
     { zone: "surface", icon: "daynight", title: "Day & night", key: "Toggle", text: "Flip the sun/moon switch. The new light ripples out from it.", action: "theme" },
     { zone: "surface", icon: "drift", title: "Drifting UI", key: "Hover", text: "Everything bobs on the current and leans away from your cursor." },
     { zone: "surface", icon: "depth", title: "Depth meter", key: "Scroll", text: "The gauge on the right counts your dive down to the Mariana Trench.", action: "dive" },
-    { zone: "surface", icon: "sonar", title: "Sonar search", key: "/", text: "Start typing. A sonar ping lights the matches and fades the rest.", action: "sonar" },
+    { zone: "surface", icon: "sonar", title: "Sonar search", key: "/", text: "Start typing. Only the matching projects stay, and a sonar ping makes them glow.", action: "sonar" },
     { zone: "surface", icon: "image", title: "Screenshots", key: "Click", text: "Open any card's picture large, then flip through with the arrow keys.", action: "shelf" },
     { zone: "surface", icon: "grid", title: "Grid or list", key: "Filter", text: "Switch the layout, sort the shelf, or filter by tag.", action: "shelf" },
     { zone: "surface", icon: "more", title: "Show more", key: "Click", text: "Float the rest of the shelf into view, or tuck it back away.", action: "shelf" },

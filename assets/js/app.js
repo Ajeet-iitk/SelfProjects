@@ -1016,10 +1016,11 @@
         if (isFolded) folded += 1;
       }
       p.card.el.dataset.folded = isFolded ? "1" : "";
-      p.card.el.hidden = !matchesFilter || isFolded;
+      // A search shows only the matching repos (they glow when the sonar pings).
+      p.card.el.hidden = !matchesFilter || !matchesQuery || isFolded;
       const hit = matchesFilter && matchesQuery;
       p.card.el.classList.toggle("is-hit", hit && terms.length > 0);
-      p.card.el.classList.toggle("is-dim", matchesFilter && !matchesQuery);
+      p.card.el.classList.remove("is-dim");
       if (hit) visible += 1;
     }
 

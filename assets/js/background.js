@@ -716,14 +716,22 @@
   // Each threshold is the scroll progress at which a creature joins the
   // scene (0 = top of the page, 1 = bottom).
   const DEEP_SPAWN_AT = {
+    dolphin: [0.05, 0.13],
+    seahorse: [0.1, 0.2],
     turtle: [0.14],
     shark: [0.28, 0.64],
+    octopus: [0.4],
     whale: [0.44],
     angler: [0.56, 0.8],
+    lantern: [0.52, 0.57, 0.62, 0.68],
   };
+
+  // Shallow-water animals head home again once you are deeper than this.
+  const DEEP_LEAVE_BY = { dolphin: 0.4, seahorse: 0.55 };
 
   function targetCount(type, bias = 0) {
     const p = scrollProgress + bias;
+    if (DEEP_LEAVE_BY[type] && p > DEEP_LEAVE_BY[type]) return 0;
     let n = 0;
     for (const at of DEEP_SPAWN_AT[type]) if (p >= at) n += 1;
     return n;
@@ -774,6 +782,36 @@
       c.amp = rand(5, 11);
       c.w = rand(0.3, 0.55);
       c.y = rand(H * 0.36, H * 0.72);
+    } else if (type === "dolphin") {
+      c.size = rand(104, 132);
+      c.z = 0.62;
+      c.speed = rand(58, 76);
+      c.amp = rand(44, 70);
+      c.w = rand(0.55, 0.8);
+      c.y = rand(H * 0.2, H * 0.46);
+    } else if (type === "seahorse") {
+      c.size = rand(34, 46);
+      c.z = 0.86;
+      c.speed = rand(8, 13);
+      c.amp = rand(10, 22);
+      c.w = rand(0.4, 0.7);
+      c.y = rand(H * 0.3, H * 0.7);
+      c.hue = pick(["#ffb454", "#ff8a5c", "#e8c15a", "#ff9fb0"]);
+    } else if (type === "octopus") {
+      c.size = rand(62, 84);
+      c.z = 0.8;
+      c.speed = rand(12, 18);
+      c.amp = rand(14, 28);
+      c.w = rand(0.5, 0.8);
+      c.y = rand(H * 0.42, H * 0.74);
+      c.hue = pick(["#e2574c", "#c9487a", "#e08a3c"]);
+    } else if (type === "lantern") {
+      c.size = rand(15, 20);
+      c.z = 0.72;
+      c.speed = rand(26, 38);
+      c.amp = rand(8, 18);
+      c.w = rand(0.8, 1.4);
+      c.y = rand(H * 0.46, H * 0.8);
     } else {
       c.size = rand(26, 38);
       c.z = 0.88;
@@ -1281,12 +1319,330 @@
     ctx.restore();
   }
 
-  const FLASH_RGB = { whale: "90, 220, 255", shark: "190, 130, 255", turtle: "110, 255, 214", angler: "255, 120, 220" };
+  /* ------------------------------------------------------------------ */
+  /* more residents: seahorse, dolphin, octopus, lanternfish              */
+  /* ------------------------------------------------------------------ */
+
+  /** A tapered ribbon along a list of points, in three passes (shadow, colour, light). */
+  function ribbon(pts, w0, w1, dark, base, light) {
+    const n = pts.length - 1;
+    const pass = (color, extra, scale, dy) => {
+      ctx.strokeStyle = color;
+      for (let i = 1; i <= n; i += 1) {
+        const w = (w0 + (w1 - w0) * (i / n)) * scale + extra;
+        ctx.lineWidth = Math.max(0.6, w);
+        ctx.beginPath();
+        ctx.moveTo(pts[i - 1][0], pts[i - 1][1] + dy);
+        ctx.lineTo(pts[i][0], pts[i][1] + dy);
+        ctx.stroke();
+      }
+    };
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    pass(dark, 1.2, 1, 0);
+    pass(base, 0, 1, 0);
+    if (light) pass(light, 0, 0.25, -0.35);
+  }
+
+  function drawSeahorse(c, t) {
+    const s = c.size / 40;
+    const bob = Math.sin(t * 0.8 + c.phase) * 3;
+    const flick = Math.sin(t * 3 + c.phase);
+    const base = c.hue || "#ffb454";
+
+    ctx.save();
+    ctx.translate(c.x, c.y + bob);
+    ctx.scale(c.dir * s, s);
+    ctx.rotate(Math.sin(t * 0.7 + c.phase) * 0.08);
+    ctx.globalAlpha = theme === "dark" ? 0.95 : 0.88;
+
+    // body spine: head, neck, belly, back, then a curling tail
+    const curl = Math.sin(t * 1.3 + c.phase) * 1.5;
+    const spine = [
+      [5, -19], [1.5, -13], [-2, -5], [-2.5, 4], [0, 12], [4, 18 + curl],
+      [6.5, 24], [3.5, 28], [-0.5, 25.5], [-0.8, 21.5],
+    ];
+    ribbon(spine, 8.5, 2.2, tone(base, -0.5), base, tone(base, 0.55));
+
+    // snout, crest and eye
+    ctx.strokeStyle = tone(base, -0.35);
+    ctx.lineWidth = 3.1;
+    ctx.beginPath();
+    ctx.moveTo(6, -19);
+    ctx.lineTo(15, -17.6);
+    ctx.stroke();
+    ctx.strokeStyle = base;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(6, -19);
+    ctx.lineTo(14.6, -17.8);
+    ctx.stroke();
+    ctx.strokeStyle = tone(base, -0.3);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(3, -23);
+    ctx.lineTo(1, -26 + flick * 0.3);
+    ctx.moveTo(5, -23.5);
+    ctx.lineTo(5.6, -27);
+    ctx.stroke();
+    ctx.fillStyle = "#12202a";
+    ctx.beginPath();
+    ctx.arc(4.2, -20, 1.5, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(3.7, -20.5, 0.5, 0, TAU);
+    ctx.fill();
+
+    // belly ridges
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 0.7;
+    for (let i = 1; i < 6; i += 1) {
+      const p = spine[i];
+      ctx.beginPath();
+      ctx.moveTo(p[0] - 3.6, p[1] - 0.8);
+      ctx.quadraticCurveTo(p[0] + 0.5, p[1] + 1.8, p[0] + 3.4, p[1] - 0.6);
+      ctx.stroke();
+    }
+
+    // the rippling dorsal fin
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -8);
+    for (let i = 0; i <= 6; i += 1) {
+      const u = i / 6;
+      ctx.lineTo(-7.5 - Math.sin(t * 14 + u * 5 + c.phase) * 1.2, -8 + u * 15);
+    }
+    ctx.lineTo(-3.6, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawDolphin(c, t) {
+    const s = c.size / 100;
+    // bend the whole animal along its arc, and beat the flukes up and down
+    const slope = Math.cos(t * c.w + c.phase) * c.amp * c.w;
+    const pitch = Math.atan2(slope, c.speed * (c.speedMul || 1)) * c.dir;
+    const beat = Math.sin(t * 4 + c.phase);
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(c.dir * s, s);
+    ctx.rotate(pitch * 0.9);
+    ctx.globalAlpha = theme === "dark" ? 0.94 : 0.85;
+
+    const body = ctx.createLinearGradient(0, -16, 0, 16);
+    if (theme === "dark") {
+      body.addColorStop(0, "#2c4a68");
+      body.addColorStop(0.55, "#5d7f9c");
+      body.addColorStop(1, "#cfdde6");
+    } else {
+      body.addColorStop(0, "#4f7d98");
+      body.addColorStop(0.55, "#8db2c4");
+      body.addColorStop(1, "#e4f0f4");
+    }
+
+    // flukes
+    ctx.fillStyle = "#35546f";
+    ctx.save();
+    ctx.translate(-56, beat * 5);
+    ctx.rotate(beat * 0.35);
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.bezierCurveTo(-4, -4, -14, -15, -22, -16);
+    ctx.bezierCurveTo(-16, -7, -14, -2, -12, 0);
+    ctx.bezierCurveTo(-14, 2, -16, 7, -22, 16);
+    ctx.bezierCurveTo(-14, 15, -4, 4, 6, 0);
+    ctx.fill();
+    ctx.restore();
+
+    // body, with a distinct melon and beak
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(62, 2);
+    ctx.bezierCurveTo(62, -2, 56, -5, 50, -6.5);
+    ctx.bezierCurveTo(42, -15, 20, -18, -4, -15);
+    ctx.bezierCurveTo(-30, -11, -48, -3, -57 + 0, beat * 3);
+    ctx.bezierCurveTo(-48, 5, -30, 10, -4, 13);
+    ctx.bezierCurveTo(22, 15, 44, 11, 52, 6);
+    ctx.bezierCurveTo(56, 5, 60, 4, 62, 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // dorsal fin, pectoral fin
+    ctx.fillStyle = "#35546f";
+    ctx.beginPath();
+    ctx.moveTo(6, -15);
+    ctx.quadraticCurveTo(-4, -34, -14, -29);
+    ctx.quadraticCurveTo(-8, -22, -12, -13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(26, 9);
+    ctx.quadraticCurveTo(22, 24, 6, 27);
+    ctx.quadraticCurveTo(14, 16, 14, 11);
+    ctx.closePath();
+    ctx.fill();
+
+    // mouth line, eye and a gleam along the back
+    ctx.strokeStyle = "rgba(20, 40, 56, 0.6)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(60, 3.4);
+    ctx.quadraticCurveTo(50, 7.6, 42, 4);
+    ctx.stroke();
+    ctx.fillStyle = "#0e1a24";
+    ctx.beginPath();
+    ctx.arc(44, -3, 2, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(43.4, -3.7, 0.7, 0, TAU);
+    ctx.fill();
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(190, 235, 255, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(40, -13);
+    ctx.quadraticCurveTo(10, -17, -26, -11);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawOctopus(c, t) {
+    const s = c.size / 70;
+    const pulse = Math.sin(t * 1.6 + c.phase);
+    const base = c.hue || "#e2574c";
+
+    ctx.save();
+    ctx.translate(c.x, c.y + Math.sin(t * 0.9 + c.phase) * 3);
+    ctx.scale(c.dir * s, s);
+    ctx.rotate(-0.25 + pulse * 0.05);
+    ctx.globalAlpha = theme === "dark" ? 0.95 : 0.88;
+
+    bioAura(60, 46, "255, 140, 120", t, c.phase);
+
+    // eight tentacles trailing behind and curling at the tips
+    for (let k = 0; k < 8; k += 1) {
+      const spread = (k - 3.5) * 0.17;
+      const pts = [];
+      for (let j = 0; j <= 9; j += 1) {
+        const u = j / 9;
+        const wave = Math.sin(t * 2 - u * 5 + k * 0.8 + c.phase) * (3 + u * 9);
+        pts.push([-4 - u * 52 - Math.cos(spread) * 2, 4 + (k - 3.5) * 2.4 + Math.sin(spread) * u * 24 + wave + u * u * 9]);
+      }
+      ribbon(pts, 6.2, 1.2, tone(base, -0.5), base, tone(base, 0.4));
+      // suckers
+      ctx.fillStyle = "rgba(255, 225, 215, 0.7)";
+      for (let j = 2; j < 9; j += 2) {
+        ctx.beginPath();
+        ctx.arc(pts[j][0], pts[j][1] + 1.6, Math.max(0.5, 1.5 - j * 0.12), 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    // the mantle, a bulbous head with mottled skin
+    const mg = ctx.createRadialGradient(8, -8, 3, 4, 0, 30);
+    mg.addColorStop(0, tone(base, 0.4));
+    mg.addColorStop(0.6, base);
+    mg.addColorStop(1, tone(base, -0.55));
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.ellipse(8, -2, 25, 20 + pulse * 1.5, -0.15, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+    for (let i = 0; i < 9; i += 1) {
+      ctx.beginPath();
+      ctx.arc(-4 + ((i * 11) % 28), -10 + ((i * 7) % 18), 1.6 + (i % 3), 0, TAU);
+      ctx.fill();
+    }
+
+    // two big, thoughtful eyes
+    for (const [ex, ey] of [[22, -4], [17, 8]]) {
+      ctx.fillStyle = "#f3e7c9";
+      ctx.beginPath();
+      ctx.arc(ex, ey, 6, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#1b1209";
+      ctx.beginPath();
+      ctx.ellipse(ex + 0.6, ey, 1.4, 3.8, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = tone(base, -0.5);
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 6, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(ex - 1.2, ey - 1.8, 1, 0, TAU);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawLantern(c, t) {
+    const s = c.size / 18;
+    const wag = Math.sin(t * 6 + c.phase);
+
+    ctx.save();
+    ctx.translate(c.x, c.y + Math.sin(t * 0.9 + c.phase) * 2);
+    ctx.scale(c.dir * s, s);
+    ctx.globalAlpha = theme === "dark" ? 0.95 : 0.85;
+
+    bioAura(26, 14, "110, 235, 255", t, c.phase);
+
+    // tail and slim body
+    ctx.fillStyle = "#16283a";
+    ctx.beginPath();
+    ctx.moveTo(-9, 0);
+    ctx.lineTo(-15, -4.5 + wag * 2);
+    ctx.lineTo(-15, 4.5 + wag * 2);
+    ctx.closePath();
+    ctx.fill();
+    const bg = ctx.createLinearGradient(0, -5, 0, 5);
+    bg.addColorStop(0, "#0b1624");
+    bg.addColorStop(1, "#3b5a74");
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.bezierCurveTo(8, -5, -2, -5.4, -9, -1.4);
+    ctx.lineTo(-9, 1.4);
+    ctx.bezierCurveTo(-2, 5.4, 8, 5, 11, 0);
+    ctx.fill();
+
+    // big eye, then the rows of glowing photophores that give it its name
+    ctx.fillStyle = "#cfe6f0";
+    ctx.beginPath();
+    ctx.arc(7.4, -0.8, 1.7, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#04080e";
+    ctx.beginPath();
+    ctx.arc(7.6, -0.8, 1.1, 0, TAU);
+    ctx.fill();
+    const dots = [];
+    for (let i = 0; i < 9; i += 1) dots.push([5 - i * 1.7, 2.3 - Math.abs(i - 4) * 0.12]);
+    bioDots(dots, "120, 240, 255", t, c.phase, 0.65);
+    bioDots([[9, -2.6], [-6, -3.2]], "170, 255, 220", t, c.phase + 1, 0.7);
+
+    ctx.restore();
+  }
+
+  const FLASH_RGB = { whale: "90, 220, 255", shark: "190, 130, 255", turtle: "110, 255, 214", angler: "255, 120, 220", dolphin: "130, 220, 255", seahorse: "255, 200, 120", octopus: "255, 130, 130", lantern: "120, 240, 255" };
 
   function drawDeep(c, t) {
     if (c.type === "whale") drawWhale(c, t);
     else if (c.type === "shark") drawShark(c, t);
     else if (c.type === "turtle") drawTurtle(c, t);
+    else if (c.type === "seahorse") drawSeahorse(c, t);
+    else if (c.type === "dolphin") drawDolphin(c, t);
+    else if (c.type === "octopus") drawOctopus(c, t);
+    else if (c.type === "lantern") drawLantern(c, t);
     else drawAngler(c, t);
 
     // A well-fed creature lights up for a moment.
@@ -2773,7 +3129,7 @@
     deepTimer -= dt;
     if (deepTimer <= 0) {
       let spawned = false;
-      for (const type of ["turtle", "shark", "whale", "angler"]) {
+      for (const type of Object.keys(DEEP_SPAWN_AT)) {
         const have = deep.filter((c) => c.type === type && !c.leaving).length;
         if (have < targetCount(type)) {
           deep.push(makeDeep(type));
@@ -2785,9 +3141,10 @@
     }
 
     // Retire the newest of each species when scrolling back towards daylight.
-    const seen = { turtle: 0, shark: 0, whale: 0, angler: 0 };
+    const seen = {};
     for (const c of deep) {
-      const index = seen[c.type]++;
+      const index = seen[c.type] || 0;
+      seen[c.type] = index + 1;
       const want = targetCount(c.type, 0.05);
       if (index >= want && !c.leaving) c.leaving = true;
       if (index < want && c.leaving) c.leaving = false;
@@ -2838,6 +3195,11 @@
           c.speedMul = Math.max(c.speedMul, 1.8);
         } else if (c.type === "angler" && dist < 270) {
           ty += (pointer.y - ty) * 0.35;
+        } else if ((c.type === "seahorse" || c.type === "octopus") && dist < 230) {
+          // shy: turn away and dart off
+          if (Math.abs(dxp) > 20) c.dir = dxp > 0 ? -1 : 1;
+          c.speedMul = Math.max(c.speedMul, 2.1);
+          ty = c.y - Math.sign(dyp || 1) * 38;
         }
       }
 
@@ -2852,7 +3214,7 @@
       }
     }
 
-    if (deep.length > 8) deep.splice(0, deep.length - 8);
+    if (deep.length > 16) deep.splice(0, deep.length - 16);
   }
 
   /* ------------------------------------------------------------------ */
@@ -3079,6 +3441,10 @@
   }
 
   const FED_MSG = {
+    dolphin: "The dolphin clicks happily!",
+    seahorse: "The seahorse slurps it up.",
+    octopus: "The octopus snatches it with a tentacle.",
+    lantern: "The lanternfish flashes!",
     whale: "The whale is delighted!",
     shark: "The shark gulped it down!",
     turtle: "The turtle nibbles happily.",
