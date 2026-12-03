@@ -25,7 +25,8 @@ jobs:
             cat p.json >> all.json
             [ "$n" -lt 100 ] && break
           done
-          jq -s 'add' all.json > assets/data/repos.json
+          # keep only the fields the site and scripts use (the raw API output is ~480 KB)
+          jq -s 'add | map({name, fork, archived, private, size, description, topics, homepage, has_pages, language, stargazers_count, pushed_at, default_branch})' all.json > assets/data/repos.json
       - name: Find a screenshot for every repo
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

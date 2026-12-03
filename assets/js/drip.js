@@ -30,13 +30,9 @@
     /* ignore */
   }
 
-  const pool = Array.from({ length: POOL }, () => {
-    const a = new Audio(SRC);
-    a.preload = "auto";
-    a.volume = Math.min(1, level * level);
-    return a;
-  });
+  let pool = [];
   let next = 0;
+  let inited = false;
 
   // Web Audio gives a true 0-100% range (HTML audio volume is ignored on
   // iPhones and can only attenuate). 100% plays at double the recording's
@@ -49,26 +45,42 @@
   let buffer = null;
   let gainNode = null;
 
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      actx = new AC();
-      gainNode = actx.createGain();
-      gainNode.gain.value = gainFor(level);
-      gainNode.connect(actx.destination);
-      fetch(SRC)
-        .then((res) => res.arrayBuffer())
-        .then((data) => new Promise((ok, fail) => actx.decodeAudioData(data, ok, fail)))
-        .then((buf) => {
-          buffer = buf;
-        })
-        .catch(() => {
-          buffer = null;
-        });
+  // Nothing is downloaded or decoded until the visitor first interacts, so
+  // the sound costs the page load nothing.
+  function initAudio() {
+    if (inited) return;
+    inited = true;
+
+    pool = Array.from({ length: POOL }, () => {
+      const a = new Audio(SRC);
+      a.preload = "auto";
+      a.volume = Math.min(1, level * level);
+      return a;
+    });
+
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        actx = new AC();
+        gainNode = actx.createGain();
+        gainNode.gain.value = gainFor(level);
+        gainNode.connect(actx.destination);
+        fetch(SRC)
+          .then((res) => res.arrayBuffer())
+          .then((data) => new Promise((ok, fail) => actx.decodeAudioData(data, ok, fail)))
+          .then((buf) => {
+            buffer = buf;
+          })
+          .catch(() => {
+            buffer = null;
+          });
+      }
+    } catch {
+      actx = null;
     }
-  } catch {
-    actx = null;
   }
+
+  window.addEventListener("pointerdown", initAudio, { once: true, passive: true, capture: true });
 
   function dripWeb() {
     if (actx.state === "suspended") actx.resume();
@@ -80,6 +92,7 @@
 
   function drip() {
     if (!enabled || level === 0) return;
+    initAudio();
     if (actx && buffer && gainNode) {
       dripWeb();
       return;

@@ -48,31 +48,45 @@
 
   let actx = null;
   let buffer = null;
-  const fallback = new Audio(SRC);
-  fallback.preload = "auto";
+  let fallback = null;
+  let audioReady = false;
 
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      actx = new AC();
-      // Decoding up front keeps the very first burst instant.
-      fetch(SRC)
-        .then((res) => res.arrayBuffer())
-        .then((data) => new Promise((ok, fail) => actx.decodeAudioData(data, ok, fail)))
-        .then((buf) => {
-          buffer = buf;
-        })
-        .catch(() => {
-          buffer = null;
-        });
+  // The sound is only fetched and decoded after the visitor first interacts
+  // (or at the first burst), so it adds nothing to the page load.
+  function initAudio() {
+    if (audioReady) return;
+    audioReady = true;
+
+    fallback = new Audio(SRC);
+    fallback.preload = "auto";
+
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        actx = new AC();
+        fetch(SRC)
+          .then((res) => res.arrayBuffer())
+          .then((data) => new Promise((ok, fail) => actx.decodeAudioData(data, ok, fail)))
+          .then((buf) => {
+            buffer = buf;
+          })
+          .catch(() => {
+            buffer = null;
+          });
+      }
+    } catch {
+      actx = null;
     }
-  } catch {
-    actx = null;
+  }
+
+  for (const ev of ["pointerdown", "touchstart", "keydown"]) {
+    window.addEventListener(ev, initAudio, { once: true, passive: true, capture: true });
   }
 
   function play() {
     const level = sfxLevel();
     if (level <= 0) return;
+    initAudio();
     const gain = Math.min(1.5, level * level * 2.4);
     const fade = FADE_MS / 1000;
 
@@ -98,6 +112,7 @@
     }
 
     try {
+      if (!fallback) return;
       fallback.currentTime = 0;
       fallback.volume = Math.min(1, gain);
       const p = fallback.play();
