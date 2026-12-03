@@ -820,6 +820,162 @@
     ctx.restore();
   }
 
+  /* Fish bodies are painted once per colour into a small sprite (countershaded
+     back and belly, scales, lateral line, gill, pectoral fin and a glassy eye)
+     and then reused every frame; only the forked tail is animated. */
+  const fishSprites = new Map();
+  const FS = 4; // sprite pixels per drawing unit
+
+  function hexToRgb(hex) {
+    const h = String(hex).replace("#", "");
+    const n = parseInt(h.length === 3 ? h.replace(/(.)/g, "$1$1") : h.slice(0, 6), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  /** k > 0 mixes toward white, k < 0 toward black. */
+  function tone(hex, k) {
+    const [r, g, b] = hexToRgb(hex);
+    const t = k < 0 ? 0 : 255;
+    const m = Math.abs(k);
+    return `rgb(${Math.round(r + (t - r) * m)}, ${Math.round(g + (t - g) * m)}, ${Math.round(b + (t - b) * m)})`;
+  }
+
+  function getFishSprite(f) {
+    const key = `${f.color}|${f.kind}|${theme}`;
+    let sp = fishSprites.get(key);
+    if (sp) return sp;
+
+    const c = document.createElement("canvas");
+    c.width = 26 * FS;
+    c.height = 18 * FS;
+    const g = c.getContext("2d");
+    g.scale(FS, FS);
+    g.translate(13, 9);
+
+    const body = () => {
+      g.beginPath();
+      g.moveTo(-10.6, 0.5);
+      g.bezierCurveTo(-8.4, -5.8, -0.5, -7.2, 6, -3.9);
+      g.lineTo(9.6, -1.4);
+      g.lineTo(9.6, 1.4);
+      g.bezierCurveTo(5, 4.6, -2, 6.8, -7, 4.9);
+      g.bezierCurveTo(-9.3, 3.7, -10.7, 2.1, -10.6, 0.5);
+      g.closePath();
+    };
+
+    // dorsal fin with rays
+    g.fillStyle = tone(f.color, -0.3);
+    g.globalAlpha = 0.85;
+    g.beginPath();
+    g.moveTo(-3.5, -5.6);
+    g.quadraticCurveTo(-1, -11.2, 6.4, -4.2);
+    g.quadraticCurveTo(2, -5.4, -3.5, -5.6);
+    g.fill();
+    g.globalAlpha = 1;
+    g.strokeStyle = "rgba(255,255,255,0.22)";
+    g.lineWidth = 0.35;
+    for (let i = 0; i < 4; i += 1) {
+      g.beginPath();
+      g.moveTo(-2 + i * 2.1, -5.2);
+      g.lineTo(-0.6 + i * 1.9, -8.6 + Math.abs(i - 1.4) * 1.1);
+      g.stroke();
+    }
+
+    // countershaded body: dark back, light belly
+    const bg = g.createLinearGradient(0, -7, 0, 7);
+    bg.addColorStop(0, tone(f.color, -0.42));
+    bg.addColorStop(0.45, f.color);
+    bg.addColorStop(1, tone(f.color, 0.55));
+    g.fillStyle = bg;
+    body();
+    g.fill();
+
+    g.save();
+    body();
+    g.clip();
+
+    // scales: rows of faint arcs
+    g.strokeStyle = "rgba(255,255,255,0.13)";
+    g.lineWidth = 0.35;
+    for (let row = -3; row <= 3; row += 1) {
+      for (let x = -9 + (row & 1) * 1.1; x < 9; x += 2.2) {
+        g.beginPath();
+        g.arc(x, row * 1.9, 1.2, -0.2, Math.PI * 0.7);
+        g.stroke();
+      }
+    }
+
+    // markings
+    if (f.kind === "clown") {
+      g.fillStyle = "rgba(255,255,255,0.92)";
+      for (const bx of [-4.6, 2.2]) g.fillRect(bx, -8, 2.5, 16);
+      g.fillStyle = "rgba(20,10,10,0.55)";
+      for (const bx of [-4.8, -2.1, 2, 4.7]) g.fillRect(bx, -8, 0.35, 16);
+    } else if (f.kind === "tang") {
+      g.fillStyle = "rgba(4,24,40,0.6)";
+      g.beginPath();
+      g.moveTo(-1, -8);
+      g.quadraticCurveTo(4, -2, 1, 8);
+      g.lineTo(9.8, 8);
+      g.lineTo(9.8, -8);
+      g.closePath();
+      g.fill();
+    }
+
+    // soft sheen along the back
+    const sheen = g.createLinearGradient(0, -7, 0, -1);
+    sheen.addColorStop(0, "rgba(255,255,255,0.28)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = sheen;
+    g.beginPath();
+    g.ellipse(-0.5, -3.4, 8.6, 2.3, 0, 0, TAU);
+    g.fill();
+    g.restore();
+
+    // lateral line, gill cover, pectoral fin
+    g.strokeStyle = "rgba(255,255,255,0.22)";
+    g.lineWidth = 0.4;
+    g.beginPath();
+    g.moveTo(-5.2, -0.4);
+    g.quadraticCurveTo(2, -1.3, 9, -0.2);
+    g.stroke();
+    g.strokeStyle = "rgba(0,10,20,0.35)";
+    g.lineWidth = 0.55;
+    g.beginPath();
+    g.arc(-4.8, 0.2, 4.3, -1.15, 1.15);
+    g.stroke();
+    g.fillStyle = tone(f.color, 0.25);
+    g.globalAlpha = 0.55;
+    g.beginPath();
+    g.moveTo(-3.6, 1.6);
+    g.quadraticCurveTo(0.6, 2.2, 1.8, 5.4);
+    g.quadraticCurveTo(-1.6, 4.6, -3.6, 1.6);
+    g.fill();
+    g.globalAlpha = 1;
+
+    // glassy eye
+    g.fillStyle = "rgba(255,255,255,0.9)";
+    g.beginPath();
+    g.arc(-7.4, -1, 1.55, 0, TAU);
+    g.fill();
+    g.fillStyle = "#14202b";
+    g.beginPath();
+    g.arc(-7.45, -1, 1.1, 0, TAU);
+    g.fill();
+    g.fillStyle = "#000";
+    g.beginPath();
+    g.arc(-7.5, -1, 0.55, 0, TAU);
+    g.fill();
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(-7.9, -1.5, 0.35, 0, TAU);
+    g.fill();
+
+    sp = c;
+    fishSprites.set(key, sp);
+    return sp;
+  }
+
   function drawFish(f, t) {
     const s = f.size / 20;
     const wag = Math.sin(t * (5 + f.z * 3) + f.phase);
@@ -831,121 +987,142 @@
     ctx.scale(-f.dir * s, s);
     ctx.globalAlpha = f.alpha;
 
-    // tail
+    // forked tail with rays, the only animated part
+    ctx.globalAlpha = f.alpha * 0.85;
+    ctx.fillStyle = tone(f.color, -0.12);
     ctx.beginPath();
-    ctx.moveTo(8, 0);
-    ctx.lineTo(17, -6.5 + wag * 3.6);
-    ctx.lineTo(17, 6.5 + wag * 3.6);
-    ctx.closePath();
-    ctx.fillStyle = f.color;
-    ctx.globalAlpha = f.alpha * 0.82;
-    ctx.fill();
-
-    // dorsal fin
-    ctx.globalAlpha = f.alpha * 0.75;
-    ctx.beginPath();
-    ctx.moveTo(-2, -5);
-    ctx.quadraticCurveTo(-1, -10, 5, -5.4);
+    ctx.moveTo(8.8, -1.3);
+    ctx.quadraticCurveTo(13 + wag, -3.6 + wag * 1.4, 18.4, -8 + wag * 3.4);
+    ctx.quadraticCurveTo(14.6, 0 + wag * 1.2, 18.4, 8 + wag * 3.4);
+    ctx.quadraticCurveTo(13 + wag, 3.6 + wag * 1.4, 8.8, 1.3);
     ctx.closePath();
     ctx.fill();
-
-    // body
-    ctx.globalAlpha = f.alpha;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 10, 5.6, 0, 0, TAU);
-    ctx.fillStyle = f.color;
-    ctx.fill();
-
-    // darker back, for volume
-    ctx.globalAlpha = f.alpha * 0.3;
-    ctx.beginPath();
-    ctx.ellipse(0, -1.4, 9.6, 4.2, 0, Math.PI, TAU);
-    ctx.fillStyle = "rgba(2, 18, 28, 0.9)";
-    ctx.fill();
-
-    // belly sheen
-    ctx.globalAlpha = f.alpha * 0.35;
-    ctx.beginPath();
-    ctx.ellipse(0.5, 2, 7.2, 2.6, 0, 0, TAU);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.fill();
-
-    // stripes
-    if (f.kind === "clown") {
-      ctx.save();
-      ctx.globalAlpha = f.alpha * 0.85;
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 0.35;
+    for (let i = -1; i <= 1; i += 1) {
       ctx.beginPath();
-      ctx.ellipse(0, 0, 10, 5.6, 0, 0, TAU);
-      ctx.clip();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-      ctx.fillRect(-4.5, -6, 2.6, 12);
-      ctx.fillRect(2.5, -6, 2.6, 12);
-      ctx.restore();
-    } else if (f.kind === "tang") {
-      ctx.save();
-      ctx.globalAlpha = f.alpha * 0.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 10, 5.6, 0, 0, TAU);
-      ctx.clip();
-      ctx.fillStyle = "rgba(4, 24, 32, 0.55)";
-      ctx.fillRect(3, -6, 7, 12);
-      ctx.restore();
+      ctx.moveTo(9.2, i * 0.7);
+      ctx.lineTo(16.4 + wag * 0.4, i * 5.6 + wag * 2.4);
+      ctx.stroke();
     }
 
-    // eye
-    ctx.globalAlpha = Math.min(1, f.alpha + 0.2);
-    ctx.beginPath();
-    ctx.arc(-6.2, -1.5, 1.25, 0, TAU);
-    ctx.fillStyle = P.fishLine;
-    ctx.fill();
+    // the pre-painted body
+    ctx.globalAlpha = f.alpha;
+    ctx.drawImage(getFishSprite(f), -13, -9, 26, 18);
 
     ctx.restore();
   }
 
   function drawJelly(j, t) {
+    if (j.rgbFor !== j.color) {
+      j.rgbFor = j.color;
+      const m = String(j.color).match(/(\d+)\D+(\d+)\D+(\d+)/);
+      j.rgb = m ? `${m[1]}, ${m[2]}, ${m[3]}` : "150, 230, 255";
+    }
+    const rgb = j.rgb;
     const bob = Math.sin(t * 0.7 + j.phase);
     const y = j.y + bob * 6;
+    const r = j.r;
+    // the bell pulses: it squeezes up and out, then relaxes
+    const pulse = Math.sin(t * 1.5 + j.phase);
+    const sx = 1 + pulse * 0.07;
+    const sy = 1 - pulse * 0.09;
 
     ctx.save();
     ctx.translate(j.x + Math.sin(t * 0.3 + j.phase) * j.drift, y);
-    ctx.globalAlpha = 0.9;
 
-    ctx.shadowColor = j.color;
-    ctx.shadowBlur = 22;
+    // soft glow around the bell, from a cached sprite instead of a shadow blur
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(glowSprite(rgb), -r * 1.9, -r * 1.7, r * 3.8, r * 3.4);
+    ctx.restore();
 
-    const grad = ctx.createRadialGradient(0, -j.r * 0.35, j.r * 0.15, 0, 0, j.r * 1.1);
-    grad.addColorStop(0, j.color);
-    grad.addColorStop(1, "rgba(255, 255, 255, 0.02)");
-
-    // bell
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, j.r, j.r * 0.82, 0, Math.PI, 0);
-    ctx.quadraticCurveTo(j.r * 0.6, j.r * 0.24, 0, j.r * 0.26);
-    ctx.quadraticCurveTo(-j.r * 0.6, j.r * 0.24, -j.r, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-
-    // tentacles
-    ctx.strokeStyle = j.color;
-    ctx.lineWidth = 1.4;
+    // trailing tentacles: fine, wavy and fading with length
     ctx.lineCap = "round";
-    for (let i = 0; i < 5; i += 1) {
-      const ox = (i - 2) * j.r * 0.34;
+    for (let i = 0; i < 9; i += 1) {
+      const ox = (i - 4) * r * 0.2;
+      const len = r * (1.9 + ((i * 37) % 5) * 0.16);
       ctx.beginPath();
-      ctx.moveTo(ox, j.r * 0.18);
-      ctx.bezierCurveTo(
-        ox + Math.sin(t * 1.1 + i + j.phase) * 7,
-        j.r * 1.1,
-        ox - Math.sin(t * 0.9 + i + j.phase) * 9,
-        j.r * 1.8,
-        ox + Math.sin(t * 1.3 + i) * 6,
-        j.r * 2.5
-      );
+      ctx.moveTo(ox, r * 0.2);
+      for (let k = 1; k <= 8; k += 1) {
+        const u = k / 8;
+        ctx.lineTo(
+          ox + Math.sin(t * 1.3 + i * 0.9 + j.phase - u * 4.5) * (2 + u * 7) * (0.6 + 0.4 * u),
+          r * 0.2 + u * len
+        );
+      }
+      ctx.strokeStyle = `rgba(${rgb}, 0.38)`;
+      ctx.lineWidth = 0.9;
       ctx.stroke();
     }
+
+    // frilly oral arms under the bell
+    for (let i = 0; i < 4; i += 1) {
+      const ox = (i - 1.5) * r * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(ox, r * 0.2);
+      for (let k = 1; k <= 7; k += 1) {
+        const u = k / 7;
+        ctx.lineTo(ox + Math.sin(t * 1.7 + i * 1.7 + j.phase - u * 6) * (1.4 + u * 2.4), r * 0.2 + u * r * 1.05);
+      }
+      ctx.strokeStyle = `rgba(${rgb}, 0.42)`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // the translucent bell: dense at the rim, clear in the middle
+    ctx.scale(sx, sy);
+    const bellPath = () => {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * 0.84, 0, Math.PI, 0);
+      ctx.quadraticCurveTo(r * 0.62, r * 0.26, 0, r * 0.28);
+      ctx.quadraticCurveTo(-r * 0.62, r * 0.26, -r, 0);
+      ctx.closePath();
+    };
+    const bg = ctx.createRadialGradient(0, -r * 0.3, r * 0.1, 0, -r * 0.05, r * 1.05);
+    bg.addColorStop(0, `rgba(${rgb}, 0.16)`);
+    bg.addColorStop(0.7, `rgba(${rgb}, 0.28)`);
+    bg.addColorStop(1, `rgba(${rgb}, 0.62)`);
+    ctx.fillStyle = bg;
+    bellPath();
+    ctx.fill();
+
+    ctx.save();
+    bellPath();
+    ctx.clip();
+    // radial canals running up the bell
+    ctx.strokeStyle = `rgba(${rgb}, 0.35)`;
+    ctx.lineWidth = 0.7;
+    for (let i = -3; i <= 3; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.2);
+      ctx.quadraticCurveTo(i * r * 0.26, -r * 0.35, i * r * 0.3, -r * 0.8);
+      ctx.stroke();
+    }
+    // glowing gonad horseshoes
+    ctx.strokeStyle = `rgba(255, 255, 255, 0.5)`;
+    ctx.lineWidth = 1.5;
+    for (const gx of [-0.34, 0.34]) {
+      ctx.beginPath();
+      ctx.arc(gx * r, -r * 0.18, r * 0.2, Math.PI * 0.1, Math.PI * 1.05);
+      ctx.stroke();
+    }
+    // a bright dome highlight
+    const hl = ctx.createLinearGradient(0, -r * 0.84, 0, -r * 0.2);
+    hl.addColorStop(0, "rgba(255,255,255,0.32)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.12, -r * 0.5, r * 0.62, r * 0.32, -0.1, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // rim light and scalloped margin
+    bellPath();
+    ctx.strokeStyle = `rgba(255, 255, 255, 0.34)`;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
 
     ctx.restore();
   }
@@ -960,36 +1137,65 @@
     ctx.scale(dir, 1);
     ctx.globalAlpha = alpha;
 
-    ctx.fillStyle = P.manta;
-    ctx.beginPath();
-    ctx.moveTo(0, -size * 0.1);
-    ctx.bezierCurveTo(
-      size * 0.45,
-      -size * 0.34 - flap * size * 0.16,
-      size * 0.9,
-      -size * 0.1 - flap * size * 0.2,
-      size * 0.34,
-      size * 0.16
-    );
-    ctx.quadraticCurveTo(size * 0.15, size * 0.3, 0, size * 0.3);
-    ctx.quadraticCurveTo(-size * 0.15, size * 0.3, -size * 0.34, size * 0.16);
-    ctx.bezierCurveTo(
-      -size * 0.9,
-      -size * 0.1 - flap * size * 0.2,
-      -size * 0.45,
-      -size * 0.34 - flap * size * 0.16,
-      0,
-      -size * 0.1
-    );
-    ctx.closePath();
+    const wing = () => {
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.1);
+      ctx.bezierCurveTo(size * 0.45, -size * 0.34 - flap * size * 0.16, size * 0.9, -size * 0.1 - flap * size * 0.2, size * 0.34, size * 0.16);
+      ctx.quadraticCurveTo(size * 0.15, size * 0.3, 0, size * 0.3);
+      ctx.quadraticCurveTo(-size * 0.15, size * 0.3, -size * 0.34, size * 0.16);
+      ctx.bezierCurveTo(-size * 0.9, -size * 0.1 - flap * size * 0.2, -size * 0.45, -size * 0.34 - flap * size * 0.16, 0, -size * 0.1);
+      ctx.closePath();
+    };
+
+    // dark back that pales toward the wing tips and the leading edge
+    const g = ctx.createLinearGradient(-size * 0.9, 0, size * 0.9, 0);
+    g.addColorStop(0, "rgba(40, 80, 104, 0.7)");
+    g.addColorStop(0.3, P.manta);
+    g.addColorStop(0.5, P.manta);
+    g.addColorStop(0.7, P.manta);
+    g.addColorStop(1, "rgba(40, 80, 104, 0.7)");
+    ctx.fillStyle = g;
+    wing();
     ctx.fill();
 
-    // tail
+    ctx.save();
+    wing();
+    ctx.clip();
+    // pale shoulder patches, the pattern that identifies each manta
+    ctx.fillStyle = "rgba(220, 240, 250, 0.3)";
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(sx * size * 0.15, -size * 0.1, size * 0.1, size * 0.045, sx * 0.5, 0, TAU);
+      ctx.fill();
+    }
+    // a lit leading edge and darker trailing edge give the wings thickness
+    const edge = ctx.createLinearGradient(0, -size * 0.34, 0, size * 0.3);
+    edge.addColorStop(0, "rgba(160, 220, 240, 0.22)");
+    edge.addColorStop(0.5, "rgba(160, 220, 240, 0)");
+    edge.addColorStop(1, "rgba(0, 12, 20, 0.3)");
+    ctx.fillStyle = edge;
+    ctx.fillRect(-size, -size * 0.4, size * 2, size * 0.8);
+    ctx.restore();
+
+    // cephalic fins and a tapering tail
     ctx.strokeStyle = P.manta;
-    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.lineWidth = 3;
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * size * 0.04, -size * 0.1);
+      ctx.quadraticCurveTo(sx * size * 0.06, -size * 0.2, sx * size * 0.1, -size * 0.19);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(0, size * 0.28);
     ctx.quadraticCurveTo(size * 0.06, size * 0.7, -size * 0.02, size * 1.05);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.02, size * 0.9);
+    ctx.lineTo(-size * 0.04, size * 1.18);
     ctx.stroke();
 
     ctx.restore();
@@ -1102,7 +1308,18 @@
 
     bioAura(170, 80, "80, 210, 255", t, c.phase);
     bioRim("80, 210, 255", 16);
-    ctx.fillStyle = P.whale;
+    {
+      const wg = ctx.createLinearGradient(0, -36, 0, 34);
+      if (theme === "dark") {
+        wg.addColorStop(0, "rgba(2, 12, 32, 0.97)");
+        wg.addColorStop(0.55, P.whale);
+        wg.addColorStop(1, "rgba(58, 98, 132, 0.93)");
+      } else {
+        wg.addColorStop(0, "rgba(10, 60, 80, 0.55)");
+        wg.addColorStop(1, "rgba(130, 195, 210, 0.5)");
+      }
+      ctx.fillStyle = wg;
+    }
 
     // tail flukes
     ctx.beginPath();
@@ -1214,7 +1431,18 @@
 
     bioAura(90, 44, "170, 110, 255", t, c.phase);
     bioRim("170, 110, 255", 12);
-    ctx.fillStyle = P.shark;
+    {
+      const sg = ctx.createLinearGradient(0, -22, 0, 22);
+      if (theme === "dark") {
+        sg.addColorStop(0, "rgba(10, 8, 34, 0.97)");
+        sg.addColorStop(0.5, P.shark);
+        sg.addColorStop(1, "rgba(122, 142, 184, 0.92)");
+      } else {
+        sg.addColorStop(0, "rgba(14, 64, 82, 0.6)");
+        sg.addColorStop(1, "rgba(150, 205, 220, 0.5)");
+      }
+      ctx.fillStyle = sg;
+    }
 
     // tail
     ctx.beginPath();
@@ -1328,7 +1556,13 @@
     ctx.restore();
 
     // shell
-    ctx.fillStyle = P.turtleShell;
+    {
+      const tg = ctx.createRadialGradient(-6, -6, 2, -2, 0, 28);
+      tg.addColorStop(0, theme === "dark" ? "rgba(30, 96, 92, 0.97)" : "rgba(60, 150, 140, 0.8)");
+      tg.addColorStop(0.6, P.turtleShell);
+      tg.addColorStop(1, theme === "dark" ? "rgba(2, 18, 24, 0.98)" : "rgba(14, 80, 78, 0.75)");
+      ctx.fillStyle = tg;
+    }
     ctx.strokeStyle = P.turtleLine;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -1419,7 +1653,13 @@
     bioRim("255, 110, 220", 10);
 
     // tail
-    ctx.fillStyle = P.angler;
+    {
+      const ag = ctx.createLinearGradient(0, -24, 0, 24);
+      ag.addColorStop(0, theme === "dark" ? "rgba(14, 4, 24, 0.97)" : "rgba(10, 50, 66, 0.8)");
+      ag.addColorStop(0.55, P.angler);
+      ag.addColorStop(1, theme === "dark" ? "rgba(58, 30, 74, 0.94)" : "rgba(60, 120, 140, 0.7)");
+      ctx.fillStyle = ag;
+    }
     ctx.beginPath();
     ctx.moveTo(-16, 0);
     ctx.quadraticCurveTo(-26, -10 + wag * 3, -34, -16 + wag * 4);
