@@ -456,12 +456,14 @@
   let manualMap = {}; // name -> small local WebP made from /thumbnails
   let lqipMap = {}; // name -> ~400 byte blurred preview (data URI)
 
+  let mapsLoaded = false; // false when the JSON lists could not be fetched (e.g. file://)
+
   const getJSON = async (url) => {
     try {
       const res = await fetch(url, { cache: "no-cache" });
-      return res.ok ? (await res.json()) || {} : {};
+      return res.ok ? (await res.json()) || {} : null;
     } catch {
-      return {}; // not generated yet, or opened from file://
+      return null; // not generated yet, or opened straight from disk (file://)
     }
   };
 
@@ -470,9 +472,10 @@
     getJSON("assets/data/thumbs_manual.json"),
     getJSON("assets/data/thumbs_lqip.json"),
   ]).then(([auto, manual, lqip]) => {
-    thumbMap = auto;
-    manualMap = manual;
-    lqipMap = lqip;
+    mapsLoaded = !!(auto && manual);
+    thumbMap = auto || {};
+    manualMap = manual || {};
+    lqipMap = lqip || {};
   });
 
   /** Shows a blurred preview straight away, while the real image is on its way. */
@@ -505,6 +508,22 @@
     //    small WebP and stored here.
     const found = thumbMap[p.repo.toLowerCase()];
     if (found) urls.push(found);
+
+    // 2b. If the lists could not be fetched (the page was opened from disk, or
+    //     the lists are missing), guess the small local files directly. Plain
+    //     images load fine from file://, so thumbnails still appear.
+    if (!mapsLoaded) {
+      const n = p.repo.toLowerCase();
+      urls.push(
+        `assets/thumbs/${n}.webp`,
+        `assets/thumbs/manual/${p.slug}.webp`,
+        `assets/thumbs/manual/${n}.webp`,
+        `${THUMB_DIR}/${p.slug}.jpg`,
+        `${THUMB_DIR}/${n}.jpg`,
+        `${THUMB_DIR}/${p.slug}.png`,
+        `${THUMB_DIR}/${n}.png`
+      );
+    }
 
     // 3. only if neither exists yet (a brand new repo): ask GitHub directly
     //    for the usual screenshot files.
