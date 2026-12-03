@@ -27,7 +27,8 @@
     { sel: ".note", amp: 4, rot: 0.24, push: 16, radius: 280 },
     { sel: ".cta__box", amp: 4.6, rot: 0.26, push: 20, radius: 320 },
     { sel: ".footer__inner > p", amp: 2, rot: 0.1, push: 6, radius: 180 },
-    { sel: ".brand, .nav > a, .theme-toggle", amp: 1.2, rot: 0, push: 4, radius: 140, fixed: true },
+    { sel: ".brand, .nav > a, .theme-toggle, .nav > .watch-btn, .settings-btn", amp: 3.2, rot: 0.4, push: 8, radius: 180, fixed: true },
+    { sel: ".nav > .player", amp: 2.6, rot: 0.3, push: 7, radius: 170, fixed: true },
   ];
 
   const items = new Set();

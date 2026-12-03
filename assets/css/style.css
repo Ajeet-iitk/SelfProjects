@@ -4231,3 +4231,35 @@ html[data-fx-growth="off"] .reef-growth { display: none; }
   .console.is-open .console__title,
   .console.is-open .ctab { animation: none; }
 }
+
+/* ---------- living navbar: icons and labels that move on their own ---------- */
+.settings-btn svg { animation: navSpin 20s linear infinite; }
+.nav__watch svg { animation: navBlink 5.5s ease-in-out infinite; transform-origin: center; }
+.nav__cta svg.i { animation: navSway 4.6s ease-in-out infinite; transform-origin: 50% 80%; }
+.theme-toggle__icon--sun svg { animation: navSpin 24s linear infinite; }
+.theme-toggle__icon--moon svg { animation: navSway 6s ease-in-out infinite; }
+
+.nav > a:not(.nav__cta) { animation: navGlow 6s ease-in-out infinite; }
+.nav > a:not(.nav__cta):nth-of-type(2) { animation-delay: -3s; }
+
+@keyframes navSpin { to { transform: rotate(360deg); } }
+
+@keyframes navBlink {
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.12); }
+}
+
+@keyframes navSway {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes navGlow {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50% { text-shadow: 0 0 12px rgba(88, 245, 200, 0.38); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-btn svg, .nav__watch svg, .nav__cta svg.i,
+  .theme-toggle__icon svg, .nav > a:not(.nav__cta) { animation: none; }
+}
