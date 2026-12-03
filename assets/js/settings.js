@@ -34,6 +34,7 @@
     squid: true,
     // sound / phone
     storm: true,
+    dolphin: true,
     // engine
     quality: "auto",
     animate: true,
@@ -191,6 +192,7 @@
         { type: "proxy-range", icon: "whale", label: "Whale volume", target: "#whale-volume" },
         { type: "proxy-switch", icon: "drip", label: "Click sound", hint: "A water drip on each click", target: "#drip-toggle", attr: "pressed" },
         { type: "proxy-range", icon: "drip", label: "Click volume", target: "#drip-volume" },
+        { key: "dolphin", icon: "fish", label: "Dolphin calls", hint: "A chirp when a dolphin swims by" },
         { key: "storm", icon: "phone", label: "Bubble storm", hint: "Shake your phone for bubbles" },
       ],
     },

@@ -3124,7 +3124,11 @@
 
       if (c.entering) {
         const inside = c.x > c.size * 0.12 && c.x < W - c.size * 0.12;
-        if (inside) c.entering = false;
+        if (inside) {
+          c.entering = false;
+          // a dolphin announces itself as it swims into view
+          if (c.type === "dolphin") document.dispatchEvent(new CustomEvent("ocean:dolphin"));
+        }
       }
 
       let ty = c.baseY + Math.sin(t * c.w + c.phase) * c.amp;
