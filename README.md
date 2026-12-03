@@ -36,9 +36,8 @@ foreground layer where two idle cleaners hover, ready to scrape growth off the p
 - **Coral, kelp, starfish, urchins, anemones and a sunken ship** along the sea floor.
 - **Marine life that joins as you scroll**, each species at its own depth, leaving again when
   you scroll back up:
-  - near the surface: dolphins that swim in arcing curves, and shy seahorses;
-  - mid-water: sea turtles, sharks and a curious octopus that tucks its tentacles and darts
-    away from the cursor;
+  - near the surface: dolphins whose whole body ripples as they swim in arcing curves, and shy seahorses;
+  - mid-water: sea turtles and sharks;
   - the deep: a whale, glowing anglerfish and schools of lanternfish with rows of light.
   Fish, jellyfish and the larger animals are shaded (dark backs, pale bellies, scales,
   translucent bells), not flat silhouettes.
