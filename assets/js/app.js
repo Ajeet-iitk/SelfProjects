@@ -396,6 +396,8 @@
       titleLink: $(".card__title a", el),
     };
 
+    applyLqip(p);
+
     p.card.shotButton.addEventListener("click", () => {
       if (!p.shot) return;
       openLightbox(p);
@@ -450,48 +452,68 @@
 
   /* Screenshots found inside each repository (README images, screenshots/
      folders...) by the sync Action. A map of repo name -> image URL. */
-  let thumbMap = {};
-  const thumbsReady = (async () => {
+  let thumbMap = {}; // repo -> small local WebP found inside the repo
+  let manualMap = {}; // name -> small local WebP made from /thumbnails
+  let lqipMap = {}; // name -> ~400 byte blurred preview (data URI)
+
+  const getJSON = async (url) => {
     try {
-      const res = await fetch("assets/data/thumbs.json", { cache: "no-cache" });
-      if (res.ok) thumbMap = (await res.json()) || {};
+      const res = await fetch(url, { cache: "no-cache" });
+      return res.ok ? (await res.json()) || {} : {};
     } catch {
-      /* no map yet (first run, or opened from file://) */
+      return {}; // not generated yet, or opened from file://
     }
-  })();
+  };
+
+  const thumbsReady = Promise.all([
+    getJSON("assets/data/thumbs.json"),
+    getJSON("assets/data/thumbs_manual.json"),
+    getJSON("assets/data/thumbs_lqip.json"),
+  ]).then(([auto, manual, lqip]) => {
+    thumbMap = auto;
+    manualMap = manual;
+    lqipMap = lqip;
+  });
+
+  /** Shows a blurred preview straight away, while the real image is on its way. */
+  function applyLqip(p) {
+    if (!p.card || p.card.lqipDone) return;
+    const key = [p.slug, p.repo.toLowerCase()].find((k) => lqipMap[k]);
+    if (!key) return;
+    const sk = p.card.el.querySelector(".card__skeleton");
+    if (sk) {
+      sk.style.backgroundImage = `url("${lqipMap[key]}")`;
+      sk.classList.add("has-lqip");
+    }
+    p.card.lqipDone = true;
+  }
+
+  thumbsReady.then(() => {
+    for (const p of state.projects) applyLqip(p);
+  });
 
   function thumbCandidates(p) {
     const urls = [];
     if (p.thumb) urls.push(p.thumb);
 
-    const exts = ["jpg", "png", "webp", "gif"];
-    const names = Array.from(new Set([p.slug, p.repo.toLowerCase(), p.repo]));
+    // 1. a hand-placed screenshot (small WebP made from /thumbnails). The
+    //    manifest says exactly which exist, so nothing is requested blindly.
+    const hand = manualMap[p.slug] || manualMap[p.repo.toLowerCase()];
+    if (hand) urls.push(hand);
 
-    const local = [];
-    for (const name of names) {
-      for (const ext of exts) local.push(`${THUMB_DIR}/${name}.${ext}`);
-    }
-
-    // Every project repository keeps a shot of its live site in a screenshot
-    // folder. Pull it straight from GitHub so a new screenshot appears on the
-    // shelf without copying files into /thumbnails.
-    const repo = [];
-    if (p.owner && p.repo) {
-      const base = `https://${RAW_HOST}/${p.owner}/${p.repo}/HEAD/`;
-      for (const file of REPO_SHOTS) repo.push(base + file);
-    }
-
-    // Discovered repos almost always carry their own screenshot, so ask
-    // GitHub first and skip four pointless local 404s. Curated projects keep
-    // their hand-picked local thumbnail ahead of the network.
-    if (p.discovered) urls.push(...repo, ...local);
-    else urls.push(...local, ...repo);
-
-    // A screenshot found inside the repository itself.
+    // 2. the screenshot the daily sync found inside the repo, shrunk to a
+    //    small WebP and stored here.
     const found = thumbMap[p.repo.toLowerCase()];
     if (found) urls.push(found);
 
-    // GitHub's generated social preview — always exists for public repos.
+    // 3. only if neither exists yet (a brand new repo): ask GitHub directly
+    //    for the usual screenshot files.
+    if (p.owner && p.repo) {
+      const base = `https://${RAW_HOST}/${p.owner}/${p.repo}/HEAD/`;
+      for (const file of REPO_SHOTS) urls.push(base + file);
+    }
+
+    // 4. GitHub's generated social preview, which always exists.
     if (!p.skipOg) {
       urls.push(`https://opengraph.githubassets.com/1/${p.owner}/${p.repo}`);
     }

@@ -3732,3 +3732,12 @@ body.is-watching .nav {
 .dive__zone {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -26px rgba(0, 0, 0, 0.7);
 }
+
+/* blurred preview while a thumbnail loads */
+.card__skeleton.has-lqip {
+  background-size: cover;
+  background-position: center;
+  animation: none;
+  filter: blur(10px) saturate(1.1);
+  transform: scale(1.12);
+}
