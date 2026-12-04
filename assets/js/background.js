@@ -158,6 +158,7 @@
   let manta = null;
   let mantaTimer = 12;
   let reefSprite = null;
+  let xmasSpot = null; // where the sunken Christmas tree stands
   let swayers = []; // sea whips and fans swaying on the seabed
   let silt = []; // specks drifting just above the floor
   let farSprite = null;
@@ -506,6 +507,8 @@
 
     // the wreck, offset from the busiest coral
     drawWreck(g, W > 900 ? W * 0.78 : W * 0.8, floor(W * 0.8) + 30, W < 640 ? 0.78 : 1.12);
+
+    xmasSpot = { x: W * (W < 640 ? 0.2 : 0.15), y: H - reefH + floor(W * 0.15) + 10 };
 
     // plants that sway every frame (the static sprite cannot move)
     swayers = [];
@@ -1062,6 +1065,7 @@
     // the pre-painted body
     ctx.globalAlpha = f.alpha;
     ctx.drawImage(getFishSprite(f), -13, -9, 26, 18);
+    if (f.size >= 9 && hatOn(f)) drawSantaHat(-6.6, -5.4, 0.78, 0.55, t, f.phase);
 
     ctx.restore();
   }
@@ -1170,6 +1174,8 @@
     ctx.ellipse(-r * 0.12, -r * 0.5, r * 0.62, r * 0.32, -0.1, 0, TAU);
     ctx.fill();
     ctx.restore();
+
+    if (hatOn(j)) drawSantaHat(0, -r * 0.8, r / 15, 0.12, t, j.phase);
 
     // rim light and scalloped margin
     bellPath();
@@ -1406,6 +1412,8 @@
     ctx.arc(3.7, -20.5, 0.5, 0, TAU);
     ctx.fill();
 
+    if (hatOn(c)) drawSantaHat(4, -23, 0.85, -0.3, t, c.phase);
+
     // belly ridges
     ctx.strokeStyle = "rgba(255,255,255,0.28)";
     ctx.lineWidth = 0.7;
@@ -1551,6 +1559,8 @@
     for (let i = 5; i <= 12; i += 1) ctx.lineTo(spine[i].x, spine[i].y - spine[i].h * 0.8);
     ctx.stroke();
     ctx.restore();
+
+    if (hatOn(c)) drawSantaHat(spine[3].x + 3, spine[3].y - spine[3].h * 1.05 + 1, 1.35, -0.45, t, c.phase);
 
     ctx.restore();
   }
@@ -1707,6 +1717,8 @@
     ctx.fill();
     ctx.restore();
 
+    if (hatOn(c)) drawSantaHat(58, -29, 3.6, -0.4, t, c.phase);
+
     // mouth line
     ctx.strokeStyle = P.whaleLine;
     ctx.lineWidth = 2;
@@ -1856,6 +1868,8 @@
     ctx.fill();
     ctx.restore();
 
+    if (hatOn(c)) drawSantaHat(40, -13.5, 1.45, -0.45, t, c.phase);
+
     // gills
     ctx.strokeStyle = P.sharkLine;
     ctx.lineWidth = 1.6;
@@ -1968,6 +1982,8 @@
     ctx.beginPath();
     ctx.arc(31, -6, 1.6, 0, TAU);
     ctx.fill();
+
+    if (hatOn(c)) drawSantaHat(28, -8.5, 1, -0.4, t, c.phase);
 
     // tail
     ctx.fillStyle = P.turtleSkin;
@@ -2964,6 +2980,8 @@
     ctx.lineTo(23.6, -4.3);
     ctx.stroke();
 
+    if (hatOn(d)) drawSantaHat(18, -8, 0.95, -0.35, t, d.phase);
+
     // arms
     ctx.strokeStyle = P.diver;
     ctx.lineWidth = 3.2;
@@ -3602,6 +3620,7 @@
     const lightTarget = watching() ? 1 - scrollProgress * 0.94 : 1;
     watchLight += (lightTarget - watchLight) * Math.min(1, dt * 2.2);
     updateRod(dt);
+    updateXmas(dt, t);
     updateTreats(dt);
 
     for (const f of fish) {
@@ -3831,6 +3850,7 @@
       drawReef(t);
       ctx.globalAlpha = 1;
       drawSeabedLife(t);
+      drawXmasTree(t);
     }
 
     if (fx("particles")) drawPlankton(t);
@@ -3845,6 +3865,8 @@
     }
     ctx.globalAlpha = 1;
 
+    drawXmasSnow();
+    drawXmasLights(t);
     if (fx("particles")) drawBubbles();
     if (fx("ripples")) drawRipples();
   }
@@ -3921,6 +3943,233 @@
       }
       ctx.restore();
     }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Christmas theme (Dec 1 to Jan 7, or switched on in the Dive Console)   */
+  /* ------------------------------------------------------------------ */
+
+  /** Is the festive theme showing, and is this particular extra switched on? */
+  const xm = (k) => !!(window.Settings && window.Settings.xmasActive() && (!k || window.Settings.get(k)));
+
+  /** Does this animal wear a Santa hat? A fixed share of them do, decided once. */
+  function hatOn(o) {
+    if (!xm("xmasHats")) return false;
+    if (o.hatSeed === undefined) o.hatSeed = Math.random();
+    return o.hatSeed < window.Settings.get("xmasShare");
+  }
+
+  /** A Santa hat sitting at (x, y) in the current coordinates, leaning by `tilt`. */
+  function drawSantaHat(x, y, sc, tilt, t, phase) {
+    const wob = Math.sin(t * 2.2 + (phase || 0)) * 1.1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(sc, sc);
+
+    // the cone, with a shaded side and a tip that flops in the current
+    ctx.fillStyle = "#d62839";
+    ctx.beginPath();
+    ctx.moveTo(-6.4, 0);
+    ctx.quadraticCurveTo(-5.6, -9, 3 + wob, -13.5);
+    ctx.quadraticCurveTo(7.4 + wob * 0.6, -6.5, 6.6, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(90, 8, 22, 0.3)";
+    ctx.beginPath();
+    ctx.moveTo(2, -1);
+    ctx.quadraticCurveTo(4 + wob * 0.4, -8, 3 + wob, -13.5);
+    ctx.quadraticCurveTo(7.4 + wob * 0.6, -6.5, 6.6, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // fluffy white band
+    ctx.fillStyle = "#fbf7ef";
+    ctx.beginPath();
+    ctx.roundRect(-7.6, -2.2, 15.2, 4.2, 2.1);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+    ctx.beginPath();
+    ctx.roundRect(-7.6, 0.4, 15.2, 1.6, 1);
+    ctx.fill();
+
+    // pom-pom
+    ctx.fillStyle = "#fbf7ef";
+    ctx.beginPath();
+    ctx.arc(3 + wob, -14, 2.7, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const XMAS_BULBS = ["255, 80, 80", "255, 210, 90", "110, 255, 160", "120, 190, 255", "255, 130, 200"];
+  let flakes = [];
+
+  function updateXmas(dt, t) {
+    if (!xm("xmasSnow")) return;
+    const want = W < 640 ? 34 : 76;
+    while (flakes.length < want) {
+      flakes.push({ x: rand(0, W), y: rand(-H * 0.1, H), r: rand(1, 3.2), v: rand(18, 46), phase: rand(0, TAU) });
+    }
+    flakes.length = Math.min(flakes.length, want);
+    for (const f of flakes) {
+      f.y += f.v * dt;
+      f.x += Math.sin(t * 0.8 + f.phase) * 12 * dt;
+      if (f.y > H + 10) {
+        f.y = -10;
+        f.x = rand(0, W);
+      }
+    }
+  }
+
+  function drawXmasSnow() {
+    if (!xm("xmasSnow") || !flakes.length) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    for (const f of flakes) {
+      ctx.globalAlpha = 0.35 + f.r * 0.17;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, TAU);
+      ctx.fill();
+      if (f.r > 2.4) {
+        // the bigger ones are tiny six-point flakes
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 0.6;
+        for (let k = 0; k < 3; k += 1) {
+          const a = (k * Math.PI) / 3 + f.phase;
+          ctx.beginPath();
+          ctx.moveTo(f.x - Math.cos(a) * f.r * 1.8, f.y - Math.sin(a) * f.r * 1.8);
+          ctx.lineTo(f.x + Math.cos(a) * f.r * 1.8, f.y + Math.sin(a) * f.r * 1.8);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /** A string of twinkling lights draped in swags across the top. */
+  function drawXmasLights(t) {
+    if (!xm("xmasLights")) return;
+    const swags = Math.max(3, Math.round(W / 230));
+    const sw = W / swags;
+    const top = 66;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let s = 0; s < swags; s += 1) {
+      const x0 = s * sw;
+      const x1 = x0 + sw;
+      const cy = top + 34 + Math.sin(t * 0.6 + s) * 2;
+      ctx.strokeStyle = theme === "dark" ? "rgba(20, 70, 50, 0.75)" : "rgba(30, 100, 70, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, top);
+      ctx.quadraticCurveTo((x0 + x1) / 2, cy, x1, top);
+      ctx.stroke();
+
+      for (let i = 1; i <= 7; i += 1) {
+        const u = i / 8;
+        const px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * ((x0 + x1) / 2) + u * u * x1;
+        const py = (1 - u) * (1 - u) * top + 2 * (1 - u) * u * cy + u * u * top + 3;
+        const rgb = XMAS_BULBS[(i + s * 3) % XMAS_BULBS.length];
+        const tw = 0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.3 + s * 2);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.5 * tw;
+        ctx.drawImage(glowSprite(rgb), px - 13, py - 13, 26, 26);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = `rgba(${rgb}, 1)`;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 2.1, 3, 0, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /** A little Christmas tree and presents on the seabed. */
+  function drawXmasTree(t) {
+    if (!xm("xmasTree") || !xmasSpot) return;
+    const sc = W < 640 ? 0.7 : 1;
+    ctx.save();
+    ctx.translate(xmasSpot.x, xmasSpot.y);
+    ctx.scale(sc, sc);
+
+    // presents
+    const gifts = [[-46, 0, 20, 15, "#d62839", "#ffd166"], [28, 2, 18, 13, "#3a7bd5", "#f5f5f5"], [-26, 3, 14, 11, "#2fae6e", "#ffd166"]];
+    for (const [gx, gy, gw, gh, col, rib] of gifts) {
+      ctx.fillStyle = col;
+      ctx.fillRect(gx, gy - gh, gw, gh);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect(gx + gw * 0.62, gy - gh, gw * 0.38, gh);
+      ctx.fillStyle = rib;
+      ctx.fillRect(gx + gw / 2 - 1.4, gy - gh, 2.8, gh);
+      ctx.fillRect(gx, gy - gh / 2 - 1.4, gw, 2.8);
+      ctx.beginPath();
+      ctx.ellipse(gx + gw / 2 - 3, gy - gh - 2, 3.4, 2.2, -0.4, 0, TAU);
+      ctx.ellipse(gx + gw / 2 + 3, gy - gh - 2, 3.4, 2.2, 0.4, 0, TAU);
+      ctx.fill();
+    }
+
+    // trunk and three tiers
+    ctx.fillStyle = "#5b3a24";
+    ctx.fillRect(-4, -10, 8, 12);
+    const tiers = [[-6, 64, 26], [-30, 52, 22], [-52, 40, 18]];
+    for (const [ty, w, h] of tiers) {
+      const g = ctx.createLinearGradient(0, ty - h, 0, ty + 4);
+      g.addColorStop(0, theme === "dark" ? "#1f8a52" : "#2aa064");
+      g.addColorStop(1, theme === "dark" ? "#0d5a36" : "#17724a");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, ty - h);
+      ctx.lineTo(w / 2, ty + 4);
+      ctx.lineTo(-w / 2, ty + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // garland and twinkling baubles
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-22, -12);
+    ctx.quadraticCurveTo(0, -3, 22, -12);
+    ctx.moveTo(-16, -36);
+    ctx.quadraticCurveTo(0, -27, 16, -36);
+    ctx.moveTo(-10, -56);
+    ctx.quadraticCurveTo(0, -49, 10, -56);
+    ctx.stroke();
+    const baubles = [[-18, -8], [8, -6], [18, -14], [-8, -32], [10, -30], [-4, -52], [4, -46], [-14, -18]];
+    ctx.globalCompositeOperation = "lighter";
+    baubles.forEach(([bx, by], i) => {
+      const rgb = XMAS_BULBS[i % XMAS_BULBS.length];
+      ctx.globalAlpha = 0.45 + 0.4 * Math.sin(t * 2.2 + i * 1.7);
+      ctx.drawImage(glowSprite(rgb), bx - 9, by - 9, 18, 18);
+    });
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    baubles.forEach(([bx, by], i) => {
+      ctx.fillStyle = `rgb(${XMAS_BULBS[i % XMAS_BULBS.length]})`;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.2, 0, TAU);
+      ctx.fill();
+    });
+
+    // the star on top, glowing
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 1.8);
+    ctx.drawImage(glowSprite("255, 220, 120"), -20, -92, 40, 40);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    for (let k = 0; k < 10; k += 1) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      const r = k % 2 ? 4 : 9;
+      ctx.lineTo(Math.cos(a) * r, -72 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function drawJellyfishAll(t) {

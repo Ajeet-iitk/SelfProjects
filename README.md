@@ -123,6 +123,19 @@ are in water. Nearly everything is on by default and each choice is remembered o
 Every effect reads its switch from `window.Settings` (`assets/js/settings.js`). To add a setting,
 add a default, one row in `PANEL`, and check `Settings.get("yourKey")` where the effect runs.
 
+## Christmas theme
+
+From **December 1 to January 7** (by the visitor's own clock) the sea turns festive: a string of
+twinkling lights across the top, snow drifting through the water, a little Christmas tree with
+presents on the seabed, red-and-gold accents with a "Merry Christmas" pill in the hero, and
+**Santa hats** on some of the divers, dolphins, turtles, sharks, the whale, seahorses, fish and
+jellyfish. Outside the season none of it shows.
+
+The Dive Console has a **Festive** tab to control it: Auto / On / Off (On previews it any time of
+year), Santa hats and how many animals wear one, snowfall, twinkle lights, the sunken tree and
+gifts, and the festive colours. The drawing is in `assets/js/background.js` (search for
+`Christmas theme`), the greeting in `assets/js/xmas.js`.
+
 ## Visitor counter
 
 The "Visitors" tile in the hero stats shows how many unique browsers have opened the site. The

@@ -28,6 +28,14 @@
     deep: true,
     divers: true,
     torch: "warm",
+    // festive (Christmas) theme: Dec 1 to Jan 7 in "auto"
+    xmas: "auto",
+    xmasHats: true,
+    xmasShare: 0.5,
+    xmasSnow: true,
+    xmasLights: true,
+    xmasTree: true,
+    xmasTint: true,
     particles: true,
     kelp: true,
     pointer: true,
@@ -48,12 +56,13 @@
     calm: {
       label: "Calm cove",
       hint: "Gentle and quiet",
-      values: { ripples: false, float: false, growth: false, deep: false, divers: false, pointer: false, squid: false, storm: false, grain: false },
+      values: { xmasShare: 0.25, ripples: false, float: false, growth: false, deep: false, divers: false, pointer: false, squid: false, storm: false, grain: false },
     },
     still: {
       label: "Still water",
       hint: "Light on battery",
       values: {
+        xmasSnow: false, xmasLights: false, xmasShare: 0,
         ripples: false, float: false, growth: false, rays: false, caustics: false, grain: false,
         deep: false, divers: false, jellies: false, particles: false, pointer: false, squid: false,
         storm: false, quality: "low",
@@ -70,6 +79,12 @@
     /* private mode */
   }
 
+  // Dec 1 to Jan 7, by the visitor's own clock
+  const inSeason = (() => {
+    const d = new Date();
+    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
+  })();
+
   const listeners = new Map();
   const persist = () => {
     try {
@@ -84,6 +99,9 @@
     // purely visual switches are handled by CSS through these attributes
     for (const k of ["grain", "depth", "growth", "float"]) root.setAttribute(`data-fx-${k}`, state[k] ? "on" : "off");
     root.setAttribute("data-fx-animate", state.animate ? "on" : "off");
+    const xm = state.xmas === "on" || (state.xmas === "auto" && inSeason);
+    root.setAttribute("data-xmas", xm ? "on" : "off");
+    root.setAttribute("data-xmas-tint", xm && state.xmasTint ? "on" : "off");
   }
 
   const Settings = {
@@ -97,6 +115,9 @@
       (listeners.get(k) || []).forEach((fn) => fn(v));
       (listeners.get("*") || []).forEach((fn) => fn(k, v));
     },
+    inSeason,
+    /** True while the Christmas theme is showing (in season, or switched on by hand). */
+    xmasActive: () => state.xmas === "on" || (state.xmas === "auto" && inSeason),
     on(k, fn) {
       if (!listeners.has(k)) listeners.set(k, []);
       listeners.get(k).push(fn);
@@ -148,6 +169,11 @@
     sonar: '<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/>',
     eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     sub: '<ellipse cx="11" cy="14" rx="8" ry="4.5"/><path d="M8 9.5h6V6h3M19 14h2M3.5 14H2"/>',
+    tree: '<path d="M12 3 7 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3Z"/><path d="M12 20v2"/>',
+    hat: '<path d="M5 17c1-8 6-12 12-12-1 3-1 6-1 12"/><path d="M4 17h14v3H4Z"/><circle cx="18.5" cy="5.5" r="1.8"/>',
+    snow: '<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   };
 
   const svg = (n) =>
@@ -183,6 +209,18 @@
         { key: "pointer", icon: "cursor", label: "React to cursor", hint: "Creatures notice the pointer" },
         { key: "feed", icon: "food", label: "Click to feed", hint: "Click empty water to drop food" },
         { key: "squid", icon: "squid", label: "Giant squid raids", hint: "In Things to explore" },
+      ],
+    },
+    {
+      id: "festive", name: "Festive", depth: "Dec",
+      rows: [
+        { type: "seg", key: "xmas", icon: "tree", label: "Christmas theme", hint: "Auto shows it from Dec 1 to Jan 7", options: [["auto", "Auto"], ["on", "On"], ["off", "Off"]] },
+        { key: "xmasHats", icon: "hat", label: "Santa hats", hint: "Divers, dolphins and fish wear them" },
+        { type: "range", key: "xmasShare", icon: "hat", label: "Who wears one" },
+        { key: "xmasSnow", icon: "snow", label: "Snowfall", hint: "Flakes drifting down through the water" },
+        { key: "xmasLights", icon: "bulb", label: "Twinkle lights", hint: "A string of lights across the top" },
+        { key: "xmasTree", icon: "tree", label: "Sunken tree and gifts", hint: "On the seabed" },
+        { key: "xmasTint", icon: "star", label: "Festive colours", hint: "Red and gold accents and a greeting" },
       ],
     },
     {
@@ -365,6 +403,36 @@
             b.classList.toggle("is-on", on);
             b.setAttribute("aria-pressed", String(on));
           });
+      } else if (row.type === "seg") {
+        wrap.innerHTML = `
+          <div class="crow crow--seg">
+            <span class="crow__ico">${svg(row.icon)}</span>
+            <span class="crow__txt"><b>${row.label}</b><small>${row.hint}</small></span>
+            <div class="cseg" role="group" aria-label="${row.label}">
+              ${row.options.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join("")}
+            </div>
+          </div>`;
+        wrap.querySelectorAll("[data-v]").forEach((b) =>
+          b.addEventListener("click", () => {
+            Settings.set(row.key, b.dataset.v);
+            wrap._sync();
+            refreshPresets();
+          })
+        );
+        wrap._sync = () => wrap.querySelectorAll("[data-v]").forEach((b) => b.classList.toggle("is-on", b.dataset.v === Settings.get(row.key)));
+      } else if (row.type === "range") {
+        wrap.innerHTML = rangeRow(row);
+        const input = $("input", wrap);
+        const fill = () => input.style.setProperty("--fill", `${input.value}%`);
+        input.addEventListener("input", () => {
+          Settings.set(row.key, Number(input.value) / 100);
+          fill();
+          refreshPresets();
+        });
+        wrap._sync = () => {
+          input.value = String(Math.round(Settings.get(row.key) * 100));
+          fill();
+        };
       } else if (row.type === "quality") {
         wrap.innerHTML = `
           <div class="crow crow--seg">

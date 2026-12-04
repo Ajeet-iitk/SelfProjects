@@ -4436,3 +4436,64 @@ body.is-watching .watch-hud { transition: opacity 0.8s ease 0.5s, transform 1s c
   transform: scale(1.12);
   box-shadow: 0 0 20px 1px var(--c), 0 0 0 2px #04141c, 0 0 0 3.5px var(--c);
 }
+
+/* ==========================================================================
+   Christmas theme (html[data-xmas="on"], set from Dec 1 to Jan 7 or by hand)
+   ========================================================================== */
+
+.xmas-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid rgba(255, 110, 110, 0.5);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(214, 40, 57, 0.22), rgba(47, 174, 110, 0.18));
+  color: #ffd9d9;
+  font: 0.66rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: xmasPill 3.4s ease-in-out infinite;
+}
+
+.xmas-pill[hidden] { display: none; }
+.xmas-pill svg { width: 12px; height: 12px; color: #5ee09a; }
+
+@keyframes xmasPill {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 110, 110, 0.35); }
+  50% { box-shadow: 0 0 14px 1px rgba(255, 110, 110, 0.25); }
+}
+
+html[data-xmas-tint="on"] .grad {
+  background-image: linear-gradient(100deg, #ff6b6b 0%, #ffd166 48%, #5ee09a 100%);
+}
+
+html[data-xmas-tint="on"] .btn--primary {
+  background: linear-gradient(180deg, #ff7a7a, #e2474f 60%, #c0343f);
+  color: #fff;
+}
+
+html[data-xmas-tint="on"] .eyebrow__dot { background: #ff6b6b; box-shadow: 0 0 10px #ff6b6b; }
+
+html[data-xmas-tint="on"] .section__title::after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 14px 0 0 #ffd166, 28px 0 0 #5ee09a;
+  vertical-align: middle;
+  animation: xmasPill 3.4s ease-in-out infinite;
+}
+
+/* five tabs in the Dive Console now */
+.console__tabs { grid-template-columns: repeat(5, 1fr); }
+.ctab span { font-size: 0.76rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-pill, html[data-xmas-tint="on"] .section__title::after { animation: none; }
+}
