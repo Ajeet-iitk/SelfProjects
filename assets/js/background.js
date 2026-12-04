@@ -2965,9 +2965,9 @@
 
     for (const r of ripples) {
       const p = r.age / r.life;
-      const a = (1 - p) * P.rippleAlpha;
+      const a = (1 - p) * P.rippleAlpha * (r.k === undefined ? 1 : r.k);
 
-      for (let i = 0; i < 3; i += 1) {
+      for (let i = 0; i < (r.k === undefined ? 3 : 2); i += 1) {
         const rr = r.radius * (p + i * 0.22);
         if (rr <= 0.5 || rr > r.max) continue;
         ctx.strokeStyle = `rgba(${P.ripple}, ${a * (1 - i * 0.28)})`;
@@ -3090,6 +3090,23 @@
     }
   }
 
+  /** A faint ring where a big animal passes. Strength comes from the "Wake ripples" setting. */
+  function addWake(x, y, size) {
+    const w = window.Settings ? window.Settings.get("wake") : 0.3;
+    if (reduce.matches || !(w > 0) || ripples.length > 52) return;
+    // fainter in the deep, where there is no surface to disturb
+    const depthFade = 1 - clamp(y / H, 0, 1) * 0.55;
+    ripples.push({
+      x,
+      y,
+      age: 0,
+      life: rand(1.5, 2.1),
+      radius: size * rand(0.22, 0.3),
+      max: size * rand(0.85, 1.15),
+      k: 1.1 * w * depthFade,
+    });
+  }
+
   function updateDeep(dt, t) {
     const on = pointerIsOn();
 
@@ -3140,6 +3157,18 @@
       }
 
       c.x += c.dir * c.speed * c.speedMul * dt;
+
+      // big swimmers leave a faint wake: more often the higher the setting
+      if (c.type !== "lantern" && c.type !== "seahorse" && !c.entering) {
+        const w = window.Settings ? window.Settings.get("wake") : 0.3;
+        if (w > 0) {
+          c.wakeD = (c.wakeD || 0) + c.speed * c.speedMul * dt;
+          if (c.wakeD > 260 - 170 * w) {
+            c.wakeD = 0;
+            addWake(c.x - c.dir * c.size * 0.35, c.y + c.size * 0.05, c.size);
+          }
+        }
+      }
       // dolphins accelerate with each tail stroke and glide between them
       if (c.type === "dolphin") c.x += c.dir * c.speed * 0.32 * Math.sin(t * c.w * 2 + c.phase + 1.2) * dt;
 

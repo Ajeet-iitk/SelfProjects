@@ -19,6 +19,7 @@
     rays: true,
     caustics: true,
     ripples: true,
+    wake: 0.3,
     depth: true,
     float: true,
     growth: true,
@@ -47,13 +48,13 @@
     calm: {
       label: "Calm cove",
       hint: "Gentle and quiet",
-      values: { ripples: false, float: false, growth: false, deep: false, divers: false, pointer: false, squid: false, storm: false, grain: false },
+      values: { ripples: false, wake: 0.12, float: false, growth: false, deep: false, divers: false, pointer: false, squid: false, storm: false, grain: false },
     },
     still: {
       label: "Still water",
       hint: "Light on battery",
       values: {
-        ripples: false, float: false, growth: false, rays: false, caustics: false, grain: false,
+        ripples: false, wake: 0, float: false, growth: false, rays: false, caustics: false, grain: false,
         deep: false, divers: false, jellies: false, particles: false, pointer: false, squid: false,
         storm: false, quality: "low",
       },
@@ -167,6 +168,7 @@
         { key: "float", icon: "float", label: "Floating interface", hint: "Text and cards bob in the current" },
         { key: "growth", icon: "reef", label: "Reef growth", hint: "Lichen and seagrass on the page" },
         { key: "ripples", icon: "ripple", label: "Cursor ripples", hint: "Rings where you move or click" },
+        { type: "range", key: "wake", icon: "ripple", label: "Wake ripples" },
       ],
     },
     {
@@ -333,6 +335,19 @@
         });
         wrap._sync = sync;
         if (!target()) wrap.hidden = true;
+      } else if (row.type === "range") {
+        wrap.innerHTML = rangeRow(row);
+        const input = $("input", wrap);
+        const fill = () => input.style.setProperty("--fill", `${input.value}%`);
+        input.addEventListener("input", () => {
+          Settings.set(row.key, Number(input.value) / 100);
+          fill();
+          refreshPresets();
+        });
+        wrap._sync = () => {
+          input.value = String(Math.round(Settings.get(row.key) * 100));
+          fill();
+        };
       } else if (row.type === "quality") {
         wrap.innerHTML = `
           <div class="crow crow--seg">
