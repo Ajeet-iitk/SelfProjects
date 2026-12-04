@@ -2705,11 +2705,25 @@
     ctx.restore();
   }
 
+  /** Where the diver is pointing the torch: sweeping up and down, with quick glances. */
+  function diverLook(d, t) {
+    const sweep = Math.sin(t * 0.55 + d.phase) * 0.34;
+    const wander = Math.sin(t * 1.35 + d.phase * 2.3) * 0.17;
+    // every so often the diver snaps its attention somewhere else
+    const glance = Math.sin(t * 0.21 + d.phase) > 0.8 ? Math.sin(t * 4.2 + d.phase) * 0.26 : 0;
+    return sweep + wander + glance;
+  }
+
   function drawDiverTorch(d, t, alpha) {
     const flick = 0.82 + 0.18 * Math.sin(t * 7.3 + d.phase) + 0.06 * Math.sin(t * 19 + d.phase * 2);
     const reach = 158;
+    const look = diverLook(d, t);
 
     ctx.save();
+    // the whole beam pivots at the torch, so the diver really looks around
+    ctx.translate(25, 3);
+    ctx.rotate(look);
+    ctx.translate(-25, -3);
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = alpha * 0.9;
 
@@ -2734,8 +2748,11 @@
 
     ctx.restore();
 
-    // the torch itself, held just ahead of the chest
+    // the torch itself, held just ahead of the chest and turning with the beam
     ctx.save();
+    ctx.translate(21, 5);
+    ctx.rotate(look * 0.8);
+    ctx.translate(-21, -5);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgba(205, 240, 245, 0.92)";
     ctx.beginPath();
