@@ -46,6 +46,9 @@
     sound: '<path d="M4 12h0M8 8v8M12 5v14M16 8v8M20 11v2"/>',
     bubbles: '<circle cx="8" cy="15" r="4"/><circle cx="17" cy="9" r="3"/><circle cx="14" cy="19" r="1.8"/><circle cx="6" cy="6" r="1.5"/>',
     dive: '<path d="M12 3v14m0 0 5-5m-5 5-5-5M5 21h14"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.5 4 2.6 4 6"/>',
+    dolphin: '<path d="M3 15c3 1 6-1 9-5 1.5-2 4-3.5 7-3.5-1 2-1 4-3 6.5-2 2.5-6 4-13 2Z"/><path d="M5 17c-1.5.5-2.5 1.8-2.5 3M3 15l-1-3"/>',
     squid: '<path d="M12 2c-4 0-6 3-6 7 0 2 1 3 2 4M12 2c4 0 6 3 6 7 0 2-1 3-2 4M12 13v8M9 14l-1 7M15 14l1 7M7 12l-3 6M17 12l3 6"/><circle cx="10" cy="8" r=".8"/><circle cx="14" cy="8" r=".8"/>',
   };
 
@@ -53,15 +56,18 @@
   const ITEMS = [
     // ---- sunlight zone -------------------------------------------------
     { zone: "surface", icon: "daynight", title: "Day & night", key: "Toggle", text: "Flip the sun/moon switch. The new light ripples out from it.", action: "theme" },
-    { zone: "surface", icon: "drift", title: "Drifting UI", key: "Hover", text: "Everything bobs on the current and leans away from your cursor." },
+    { zone: "surface", icon: "drift", title: "Drifting UI", key: "Hover", text: "The navbar, text and cards bob on the current and lean away from your cursor." },
     { zone: "surface", icon: "depth", title: "Depth meter", key: "Scroll", text: "The gauge on the right counts your dive down to the Mariana Trench.", action: "dive" },
     { zone: "surface", icon: "sonar", title: "Sonar search", key: "/", text: "Start typing. Only the matching projects stay, and a sonar ping makes them glow.", action: "sonar" },
     { zone: "surface", icon: "image", title: "Screenshots", key: "Click", text: "Open any card's picture large, then flip through with the arrow keys.", action: "shelf" },
     { zone: "surface", icon: "grid", title: "Grid or list", key: "Filter", text: "Switch the layout, sort the shelf, or filter by tag.", action: "shelf" },
+    { zone: "surface", icon: "dice", title: "Shuffle", key: "Random", text: "Sorted by newest by default. Roll the dice to mix every repo into a random order.", action: "shelf" },
+    { zone: "surface", icon: "people", title: "Visitor count", key: "Hero", text: "The Visitors tile counts each browser once, then counts up.", action: "top" },
     { zone: "surface", icon: "more", title: "Show more", key: "Click", text: "Float the rest of the shelf into view, or tuck it back away.", action: "shelf" },
 
     // ---- reef ----------------------------------------------------------
     { zone: "reef", icon: "food", title: "Feed the fish", key: "Click", text: "Click empty water. Food sinks and nearby fish swim over to eat it." },
+    { zone: "reef", icon: "dolphin", title: "Dolphin calls", key: "Listen", text: "Near the surface, a dolphin chirps as it swims into view. Switch it off in the console." },
     { zone: "reef", icon: "fish", title: "Spooked fish", key: "Hover", text: "Sweep your cursor through the water and the school scatters." },
     { zone: "reef", icon: "crew", title: "Scuba crew", key: "Watch", text: "Divers patch cards and scrape reef growth off the page." },
     { zone: "reef", icon: "grow", title: "Growing reef", key: "Wait", text: "Lichen, barnacles and seagrass slowly creep over the page until the cleaners scrape them off." },
@@ -69,15 +75,15 @@
     { zone: "reef", icon: "music", title: "Music", key: "Player", text: "Seek, mute, and set separate volumes for music, whales and drips.", action: "music" },
 
     // ---- midnight zone -------------------------------------------------
-    { zone: "midnight", icon: "dive", title: "Dive Console", key: "Wheel", text: "Tap the ship's wheel in the navbar to tune every effect, sound and creature.", action: "console" },
-    { zone: "midnight", icon: "eye", title: "Marine Watch", key: "W", text: "The page fades away. Just the ocean, with the music still playing.", action: "watch" },
+    { zone: "midnight", icon: "dive", title: "Dive Console", key: "Wheel", text: "Tap the ship's wheel. Pick Full ocean, Calm cove or Still water, or tune every effect and sound.", action: "console" },
+    { zone: "midnight", icon: "eye", title: "Marine Watch", key: "W", text: "The page fades away. Just the ocean and a swaying seabed, with the music still playing.", action: "watch" },
     { zone: "midnight", icon: "frame", title: "Camera frame", key: "Watch", text: "A cinema frame: a diver drops food for the school as you descend.", action: "watch" },
     { zone: "midnight", icon: "hook", title: "Go fishing", key: "Rod", text: "In Marine Watch, cast a line and reel in whatever bites.", action: "watch" },
     { zone: "midnight", icon: "sub", title: "Submarine", key: "S", text: "Lights out. A little sub lights the way with its flashlight.", action: "sub" },
     { zone: "midnight", icon: "night", title: "Night dive", key: "Scroll", text: "In Marine Watch, the deeper you scroll the darker the water gets.", action: "watch" },
 
     // ---- abyss ---------------------------------------------------------
-    { zone: "abyss", icon: "whale", title: "Meet the deep", key: "Scroll", text: "Glowing turtles, sharks, a whale, a manta and an anglerfish drift by.", action: "dive" },
+    { zone: "abyss", icon: "whale", title: "Meet the deep", key: "Scroll", text: "Dolphins, seahorses, turtles, sharks, a whale, lanternfish and an anglerfish join as you scroll.", action: "dive" },
     { zone: "abyss", icon: "shark", title: "Feed the deep", key: "Feed", text: "Catch a fish, drop it deep, and the giants swim over to eat it.", action: "watch" },
     { zone: "abyss", icon: "sound", title: "Whale songs", key: "Listen", text: "Whale calls drift over the music, more often the deeper you go.", action: "dive" },
     { zone: "abyss", icon: "squid", title: "Giant squid", key: "Click", text: "Now and then a tentacle swipes a bubble away. Click its glowing eye if you dare." },
@@ -107,6 +113,7 @@
     sub: () => click("#sub-toggle"),
     console: () => click("#settings-btn"),
     shelf: toShelf,
+    top: () => window.scrollTo({ top: 0, behavior: "smooth" }),
     dive: () =>
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }),
     sonar: () => {
@@ -125,6 +132,7 @@
     shelf: "Go to the shelf",
     dive: "Dive to the bottom",
     sonar: "Try the sonar",
+    top: "Back to the top",
     console: "Open the console",
   };
 
