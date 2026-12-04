@@ -3,7 +3,8 @@
    A browser counts once: the first visit from a device adds 1 to a public
    counter (Abacus, a free counting service), and every later visit only reads
    it. So the number is "unique browsers", not page views. It is shown in the
-   hero stats. If the service is unreachable the tile simply stays hidden.
+   hero stats ("Visitors"); it shows a dash until the number arrives, and stays a
+   dash if the service cannot be reached.
 
    Not counted: local development (localhost / file://) and visitors who have
    "Do Not Track" turned on (they still see the number).
@@ -35,7 +36,6 @@
 
   function show(n) {
     if (!Number.isFinite(n) || n < 0) return;
-    tile.hidden = false;
     // count up quickly so the number feels alive
     const start = performance.now();
     const dur = 900;
