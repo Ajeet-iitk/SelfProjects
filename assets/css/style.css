@@ -4497,3 +4497,126 @@ html[data-xmas-tint="on"] .section__title::after {
 @media (prefers-reduced-motion: reduce) {
   .xmas-pill, html[data-xmas-tint="on"] .section__title::after { animation: none; }
 }
+
+/* ---------- private projects: lock badge and the password dialog ---------- */
+.badge--lock {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  border-radius: 999px;
+  background: rgba(20, 14, 4, 0.7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #ffd166;
+  font: 600 0.66rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge--lock svg { width: 12px; height: 12px; }
+.card.is-open .badge--lock { opacity: 0.55; }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.gate[hidden] { display: none; }
+
+.gate__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 8, 14, 0.7);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.gate.is-open .gate__scrim { opacity: 1; }
+
+.gate__box {
+  position: relative;
+  width: min(380px, 100%);
+  padding: 28px 24px 22px;
+  border: 1px solid rgba(255, 209, 102, 0.4);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #0c3a4c, #04141f);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+  text-align: center;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+  transition: opacity 0.25s ease, transform 0.35s var(--ease);
+}
+
+.gate.is-open .gate__box { opacity: 1; transform: none; }
+
+.gate__lock {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border: 1px solid rgba(255, 209, 102, 0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 209, 102, 0.25), rgba(255, 209, 102, 0.04));
+  color: #ffd166;
+}
+
+.gate__lock svg { width: 26px; height: 26px; }
+.gate__box h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.gate__box p { margin: 0 0 16px; font-size: 0.86rem; color: var(--muted); }
+
+.gate__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: 1.05rem var(--font-mono);
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.gate__input:focus { outline: none; border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2); }
+
+.gate__box .gate__error { margin: 10px 0 0; color: #ff8c8c; font-size: 0.8rem; }
+
+.gate__actions { display: flex; gap: 10px; margin-top: 18px; }
+
+.gate__actions button {
+  flex: 1;
+  padding: 11px 12px;
+  border-radius: 999px;
+  font: 600 0.82rem var(--font-mono);
+  cursor: pointer;
+}
+
+.gate__cancel { border: 1px solid var(--line-strong, var(--line)); background: none; color: var(--text); }
+.gate__go { border: 0; background: linear-gradient(180deg, #ffe08a, #ffc23e); color: #3b2a00; }
+.gate__go:hover { filter: brightness(1.06); }
+
+.gate__box.is-wrong { animation: gateShake 0.4s ease; }
+
+@keyframes gateShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__scrim, .gate__box { transition: none; }
+  .gate__box.is-wrong { animation: none; }
+}

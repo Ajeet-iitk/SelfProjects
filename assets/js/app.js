@@ -346,6 +346,9 @@
     const el = document.createElement("article");
     el.className = "card";
     el.dataset.slug = p.slug;
+    el.dataset.repo = p.repo.toLowerCase();
+    const locked = !!(window.ProjectGate && window.ProjectGate.isLockedRepo(p.repo));
+    if (locked) el.classList.add("is-locked");
     el.dataset.type = p.type;
     el.style.setProperty("--i", String(Math.min(index, 9)));
     el.style.setProperty("--accent", ACCENTS[index % ACCENTS.length]);
@@ -367,6 +370,7 @@
         <span class="card__scrim" aria-hidden="true"></span>
         <span class="badge badge--live"${isLive ? "" : " hidden"}><i aria-hidden="true"></i>Live</span>
         <span class="badge badge--type">${esc(typeLabel)}</span>
+        ${locked ? '<span class="badge badge--lock" title="Private: password needed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Private</span>' : ""}
         <span class="card__zoom" aria-hidden="true">${ICON.expand}</span>
       </div>
       <div class="card__body">
@@ -1070,6 +1074,7 @@
     dom.lbImg.alt = `Screenshot of ${p.title}`;
     dom.lbTitle.textContent = p.title;
     dom.lbLink.href = p.demoUrl || p.repoUrl;
+    dom.lbLink.dataset.repo = p.repo.toLowerCase();
     dom.lbPrev.disabled = lightbox.items.length < 2;
     dom.lbNext.disabled = lightbox.items.length < 2;
   }
