@@ -19,7 +19,7 @@
     { sel: ".hero__title, .section__title, .cta__title", amp: 3.2, rot: 0.2, push: 10, radius: 230 },
     { sel: ".hero__lede, .section__sub, .cta__sub", amp: 2.4, rot: 0.12, push: 7, radius: 200 },
     { sel: ".eyebrow, .section__count, .note__num", amp: 2.4, rot: 0.18, push: 8, radius: 190 },
-    { sel: ".hero__actions .btn, .cta__box .btn", amp: 2, rot: 0.12, push: 7, radius: 170 },
+    { sel: ".hero__actions .btn, .cta__box .btn", amp: 3.6, rot: 0.22, push: 10, radius: 190 },
     { sel: ".stat", amp: 3.6, rot: 0.22, push: 12, radius: 220 },
     { sel: ".search, .segmented, .sort", amp: 2, rot: 0.1, push: 6, radius: 180 },
     { sel: ".chip", amp: 1.5, rot: 0.08, push: 6, radius: 150 },
