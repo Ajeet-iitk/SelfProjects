@@ -1627,10 +1627,15 @@
     const s = c.size / 210;
     const bob = Math.sin(t * 0.5 + c.phase) * 4;
     const fluke = Math.sin(t * 0.8 + c.phase);
+    // the tail sweeps, the flipper sculls and the dorsal fin flexes in the flow
+    const tailAng = Math.sin(t * 0.9 + c.phase) * 0.2;
+    const finAng = Math.sin(t * 1.1 + c.phase + 1) * 0.32;
+    const dorsalAng = Math.sin(t * 0.9 + c.phase + 0.8) * 0.07;
 
     ctx.save();
     ctx.translate(c.x, c.y + bob);
     ctx.scale(c.dir * s, s);
+    ctx.rotate(Math.sin(t * 0.9 + c.phase + 1.3) * 0.03); // the whole body pitches with each stroke
     ctx.globalAlpha = theme === "dark" ? 0.9 : 0.72;
 
     bioAura(170, 80, "80, 210, 255", t, c.phase);
@@ -1648,7 +1653,11 @@
       ctx.fillStyle = wg;
     }
 
-    // tail flukes
+    // tail flukes, swinging about the tail stock
+    ctx.save();
+    ctx.translate(-88, 0);
+    ctx.rotate(tailAng);
+    ctx.translate(88, 0);
     ctx.beginPath();
     ctx.moveTo(-86, -2);
     ctx.bezierCurveTo(-108, -10 + fluke * 6, -124, -22 + fluke * 8, -132, -30 + fluke * 8);
@@ -1657,6 +1666,7 @@
     ctx.bezierCurveTo(-124, 22 + fluke * 8, -108, 10 + fluke * 6, -86, 2);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // body
     ctx.beginPath();
@@ -1671,21 +1681,31 @@
     ctx.lineWidth = 1.3;
     ctx.stroke();
 
-    // pectoral fin
+    // pectoral fin, rowing from its root
+    ctx.save();
+    ctx.translate(32, 18);
+    ctx.rotate(finAng);
+    ctx.translate(-32, -18);
     ctx.beginPath();
     ctx.moveTo(38, 18);
     ctx.quadraticCurveTo(30, 44, 6, 56);
     ctx.quadraticCurveTo(14, 34, 16, 20);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // dorsal fin
+    ctx.save();
+    ctx.translate(-44, -28);
+    ctx.rotate(dorsalAng);
+    ctx.translate(44, 28);
     ctx.beginPath();
     ctx.moveTo(-40, -30);
     ctx.quadraticCurveTo(-48, -44, -58, -44);
     ctx.quadraticCurveTo(-54, -34, -56, -26);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // mouth line
     ctx.strokeStyle = P.whaleLine;
@@ -1736,10 +1756,16 @@
       ctx.quadraticCurveTo(36, -34, -20, -30);
     }, "120, 235, 255", 1.4, 0.55);
     bioLine(() => {
+      ctx.translate(32, 18);
+      ctx.rotate(finAng);
+      ctx.translate(-32, -18);
       ctx.moveTo(38, 18);
       ctx.quadraticCurveTo(30, 44, 6, 56);
     }, "120, 235, 255", 1.2, 0.5);
     bioLine(() => {
+      ctx.translate(-88, 0);
+      ctx.rotate(tailAng);
+      ctx.translate(88, 0);
       ctx.moveTo(-94, 0);
       ctx.bezierCurveTo(-108, -10 + fluke * 6, -124, -22 + fluke * 8, -132, -30 + fluke * 8);
     }, "150, 190, 255", 1.1, 0.5);
@@ -1750,10 +1776,15 @@
   function drawShark(c, t) {
     const s = c.size / 100;
     const sway = Math.sin(t * 1.5 + c.phase);
+    // a quick side-to-side tail beat, flippers that adjust, a dorsal fin that leans
+    const tailAng = Math.sin(t * 3 + c.phase) * 0.3;
+    const finAng = Math.sin(t * 1.7 + c.phase) * 0.24;
+    const dorsalAng = Math.sin(t * 1.5 + c.phase + 1) * 0.06;
 
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.scale(c.dir * s, s);
+    ctx.rotate(Math.sin(t * 3 + c.phase + 0.7) * 0.025); // the body snakes with the beat
     ctx.globalAlpha = theme === "dark" ? 0.92 : 0.75;
 
     bioAura(90, 44, "170, 110, 255", t, c.phase);
@@ -1771,7 +1802,11 @@
       ctx.fillStyle = sg;
     }
 
-    // tail
+    // tail, sweeping about the tail stock
+    ctx.save();
+    ctx.translate(-40, 0);
+    ctx.rotate(tailAng);
+    ctx.translate(40, 0);
     ctx.beginPath();
     ctx.moveTo(-40, 0);
     ctx.quadraticCurveTo(-54, -2 + sway * 2, -64, -20 + sway * 5);
@@ -1780,6 +1815,7 @@
     ctx.quadraticCurveTo(-54, 8 + sway * 4, -40, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // body
     ctx.beginPath();
@@ -1795,20 +1831,30 @@
     ctx.stroke();
 
     // dorsal fin
+    ctx.save();
+    ctx.translate(-15, -17);
+    ctx.rotate(dorsalAng);
+    ctx.translate(15, 17);
     ctx.beginPath();
     ctx.moveTo(-2, -18);
     ctx.lineTo(-12, -46);
     ctx.lineTo(-28, -16);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // pectoral fin
+    ctx.save();
+    ctx.translate(14, 8);
+    ctx.rotate(finAng);
+    ctx.translate(-14, -8);
     ctx.beginPath();
     ctx.moveTo(16, 8);
     ctx.quadraticCurveTo(10, 26, -8, 30);
     ctx.quadraticCurveTo(2, 16, 2, 9);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // gills
     ctx.strokeStyle = P.sharkLine;
@@ -1841,6 +1887,9 @@
     bioDots(lat, "200, 150, 255", t, c.phase, 1.5);
     bioDots([[-12, -40], [-60, -17], [8, 24]], "120, 235, 255", t, c.phase, 1.7);
     bioLine(() => {
+      ctx.translate(-15, -17);
+      ctx.rotate(dorsalAng);
+      ctx.translate(15, 17);
       ctx.moveTo(-2, -18);
       ctx.lineTo(-12, -46);
       ctx.lineTo(-28, -16);
