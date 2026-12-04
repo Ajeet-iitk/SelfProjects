@@ -4263,3 +4263,83 @@ html[data-fx-growth="off"] .reef-growth { display: none; }
   .settings-btn svg, .nav__watch svg, .nav__cta svg.i,
   .theme-toggle__icon svg, .nav > a:not(.nav__cta) { animation: none; }
 }
+
+/* ---------- Marine Watch: the tool bar and exit pill drift and shimmer ---------- */
+body.is-watching .watch-hud__tools {
+  animation: hudFloat 5.5s ease-in-out infinite;
+}
+
+body.is-watching .watch-exit {
+  animation: hudFloat 6.4s ease-in-out -2.2s infinite;
+}
+
+body.is-watching .watch-hud__msg { animation: hudFloat 7s ease-in-out -4s infinite; }
+
+@keyframes hudFloat {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  33% { translate: 2px -5px; rotate: 0.18deg; }
+  66% { translate: -2px -2px; rotate: -0.15deg; }
+}
+
+/* a slow band of light sweeps along the tool bar, like light moving through water */
+.watch-hud__tools { position: relative; overflow: hidden; }
+
+.watch-hud__tools::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(88, 245, 200, 0.16) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: hudSweep 6s ease-in-out infinite;
+}
+
+@keyframes hudSweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+.watch-hud__tools button { position: relative; transition: background 0.3s, color 0.3s, transform 0.25s var(--ease); }
+.watch-hud__tools button:hover { transform: translateY(-2px); }
+
+.watch-hud__tools button.is-active {
+  animation: hudPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hudPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(88, 245, 200, 0.45); }
+  50% { box-shadow: 0 0 18px 2px rgba(88, 245, 200, 0.25); }
+}
+
+.watch-hud__tools b.is-bump { animation: hudBump 0.7s var(--ease); }
+
+@keyframes hudBump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.6); background: rgba(255, 184, 107, 0.6); }
+  100% { transform: scale(1); }
+}
+
+.watch-exit { overflow: hidden; }
+
+.watch-exit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgba(88, 245, 200, 0.2) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: hudSweep 7s ease-in-out -3s infinite;
+}
+
+/* the tool bar springs up with a little overshoot when Marine Watch opens */
+body.is-watching .watch-hud { transition: opacity 0.8s ease 0.5s, transform 1s cubic-bezier(0.2, 1.5, 0.4, 1) 0.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-watching .watch-hud__tools,
+  body.is-watching .watch-exit,
+  body.is-watching .watch-hud__msg,
+  .watch-hud__tools::before,
+  .watch-exit::after,
+  .watch-hud__tools button.is-active,
+  .watch-hud__tools b.is-bump { animation: none; }
+}

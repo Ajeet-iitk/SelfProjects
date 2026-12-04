@@ -158,6 +158,8 @@
   let manta = null;
   let mantaTimer = 12;
   let reefSprite = null;
+  let swayers = []; // sea whips and fans swaying on the seabed
+  let silt = []; // specks drifting just above the floor
   let farSprite = null;
   let farH = 0;
   let reefH = 0;
@@ -504,6 +506,25 @@
 
     // the wreck, offset from the busiest coral
     drawWreck(g, W > 900 ? W * 0.78 : W * 0.8, floor(W * 0.8) + 30, W < 640 ? 0.78 : 1.12);
+
+    // plants that sway every frame (the static sprite cannot move)
+    swayers = [];
+    const nSway = W < 640 ? 7 : 14;
+    for (let i = 0; i < nSway; i += 1) {
+      const x = ((i + 0.5) / nSway) * W + rand(-30, 30);
+      swayers.push({
+        x,
+        y: H - reefH + floor(x) + rand(2, 10),
+        h: rand(28, 64),
+        phase: rand(0, TAU),
+        blades: 2 + (i % 3),
+        color: pick([P.reefLight, P.anemone, P.reefMid, "rgba(255, 170, 190, 0.8)", "rgba(120, 235, 200, 0.75)"]),
+      });
+    }
+    silt = [];
+    for (let i = 0; i < (W < 640 ? 18 : 40); i += 1) {
+      silt.push({ x: rand(0, W), y: H - reefH * rand(0.05, 0.55), r: rand(0.6, 1.6), v: rand(4, 14), phase: rand(0, TAU) });
+    }
 
     // fine speckles
     g.fillStyle = "rgba(255, 255, 255, 0.12)";
@@ -3724,8 +3745,9 @@
 
     if (reefSprite) {
       ctx.globalAlpha = theme === "dark" ? 0.92 : 0.8;
-      ctx.drawImage(reefSprite, 0, H - reefH, W, reefH);
+      drawReef(t);
       ctx.globalAlpha = 1;
+      drawSeabedLife(t);
     }
 
     if (fx("particles")) drawPlankton(t);
@@ -3742,6 +3764,80 @@
 
     if (fx("particles")) drawBubbles();
     if (fx("ripples")) drawRipples();
+  }
+
+  /** The reef sprite is cut into strips that wobble a little, like seen through moving water. */
+  function drawReef(t) {
+    const sw = reefSprite.width;
+    const sh = reefSprite.height;
+    if (!fx("animate")) {
+      ctx.drawImage(reefSprite, 0, H - reefH, W, reefH);
+      return;
+    }
+    const N = 18;
+    const dw = W / N;
+    for (let i = 0; i < N; i += 1) {
+      ctx.drawImage(
+        reefSprite,
+        (i * sw) / N, 0, sw / N + 1, sh,
+        i * dw + Math.sin(t * 0.9 + i * 0.65) * 1.6,
+        H - reefH + Math.sin(t * 1.2 + i * 0.9) * 0.9,
+        dw + 2, reefH
+      );
+    }
+  }
+
+  /** Sea whips and fans that sway, drifting silt, and light sliding across the floor. */
+  function drawSeabedLife(t) {
+    // light patches slide slowly over the sand, like sun through the surface
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const lit = glowSprite("130, 235, 240");
+    for (let i = 0; i < 6; i += 1) {
+      const x = ((t * (9 + i * 2) + (i * W) / 6) % (W + 320)) - 160;
+      const y = H - reefH * (0.55 - (i % 3) * 0.08) + Math.sin(t * 0.5 + i) * 6;
+      ctx.globalAlpha = (theme === "dark" ? 0.2 : 0.14) * (0.6 + 0.4 * Math.sin(t * 0.7 + i * 1.7));
+      ctx.drawImage(lit, x - 120, y - 18, 240, 36);
+    }
+    ctx.restore();
+
+    if (fx("kelp")) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const p of swayers) {
+        for (let k = 0; k < p.blades; k += 1) {
+          const off = (k - (p.blades - 1) / 2) * 6;
+          const sway = Math.sin(t * 1.1 + p.phase + k * 0.9) * p.h * 0.26;
+          const tx = p.x + off * 1.2 + sway;
+          const ty = p.y - p.h * (0.9 + 0.1 * Math.sin(k + p.phase));
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x + off, p.y);
+          ctx.quadraticCurveTo(p.x + off + sway * 0.35, p.y - p.h * 0.55, tx, ty);
+          ctx.stroke();
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 2.4, 0, TAU);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    if (fx("particles")) {
+      ctx.save();
+      ctx.fillStyle = `rgba(${P.snow}, 0.35)`;
+      for (const d of silt) {
+        const x = (d.x + t * d.v) % (W + 20);
+        const y = d.y + Math.sin(t * 0.8 + d.phase) * 4;
+        ctx.beginPath();
+        ctx.arc(x, y, d.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   function drawJellyfishAll(t) {

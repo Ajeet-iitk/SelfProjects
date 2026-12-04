@@ -48,7 +48,12 @@
 
   document.addEventListener("marine:update", (e) => {
     const m = window.Marine || { caught: 0 };
-    caughtEl.textContent = String(m.caught);
+    if (caughtEl.textContent !== String(m.caught)) {
+      caughtEl.textContent = String(m.caught);
+      caughtEl.classList.remove("is-bump");
+      void caughtEl.offsetWidth;
+      caughtEl.classList.add("is-bump");
+    }
     const text = e.detail && e.detail.msg;
     if (text) {
       msgEl.textContent = text;
