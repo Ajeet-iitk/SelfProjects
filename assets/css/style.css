@@ -4343,3 +4343,5 @@ body.is-watching .watch-hud { transition: opacity 0.8s ease 0.5s, transform 1s c
   .watch-hud__tools button.is-active,
   .watch-hud__tools b.is-bump { animation: none; }
 }
+
+.stat[hidden] { display: none; }

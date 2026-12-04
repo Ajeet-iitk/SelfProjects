@@ -123,6 +123,16 @@ are in water. Nearly everything is on by default and each choice is remembered o
 Every effect reads its switch from `window.Settings` (`assets/js/settings.js`). To add a setting,
 add a default, one row in `PANEL`, and check `Settings.get("yourKey")` where the effect runs.
 
+## Visitor counter
+
+The "Visitors" tile in the hero stats shows how many unique browsers have opened the site. The
+first visit from a browser adds one to a public counter (Abacus, `abacus.jasoncameron.dev`, key
+`ajeet-iitk-portfolio/visitors`); later visits from the same browser only read it. Local
+development and "Do Not Track" visitors are not counted. It counts browsers, not people, and the
+counter is public, so treat the number as a friendly estimate. For real analytics (countries,
+pages, true unique visitors) add GoatCounter, which is free and cookie-free. The code is in
+`assets/js/visitors.js`.
+
 ## Things to explore
 
 The "Things to explore" section is a dive chart: glowing bubbles grouped by ocean depth, each with
