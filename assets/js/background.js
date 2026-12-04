@@ -2705,6 +2705,21 @@
     ctx.restore();
   }
 
+  const TORCH_COLORS = {
+    white: "232, 244, 255",
+    aqua: "120, 235, 255",
+    mint: "110, 255, 190",
+    violet: "190, 150, 255",
+    rose: "255, 140, 190",
+    red: "255, 110, 100",
+  };
+
+  /** The torch colour chosen in the Dive Console ("warm" keeps the palette's own amber). */
+  function torchRgb() {
+    const c = window.Settings ? window.Settings.get("torch") : "warm";
+    return TORCH_COLORS[c] || P.torch;
+  }
+
   /** Where the diver is pointing the torch: sweeping up and down, with quick glances. */
   function diverLook(d, t) {
     const sweep = Math.sin(t * 0.55 + d.phase) * 0.34;
@@ -2718,6 +2733,7 @@
     const flick = 0.82 + 0.18 * Math.sin(t * 7.3 + d.phase) + 0.06 * Math.sin(t * 19 + d.phase * 2);
     const reach = 158;
     const look = diverLook(d, t);
+    const tc = torchRgb();
 
     ctx.save();
     // the whole beam pivots at the torch, so the diver really looks around
@@ -2728,9 +2744,9 @@
     ctx.globalAlpha = alpha * 0.9;
 
     const beam = ctx.createLinearGradient(26, 0, reach, 0);
-    beam.addColorStop(0, `rgba(${P.torch}, ${0.34 * flick})`);
-    beam.addColorStop(0.55, `rgba(${P.torch}, ${0.12 * flick})`);
-    beam.addColorStop(1, `rgba(${P.torch}, 0)`);
+    beam.addColorStop(0, `rgba(${tc}, ${0.34 * flick})`);
+    beam.addColorStop(0.55, `rgba(${tc}, ${0.12 * flick})`);
+    beam.addColorStop(1, `rgba(${tc}, 0)`);
     ctx.fillStyle = beam;
     ctx.beginPath();
     ctx.moveTo(25, -3);
@@ -2741,8 +2757,8 @@
     ctx.fill();
 
     const core = ctx.createRadialGradient(28, 1, 0, 28, 1, 26);
-    core.addColorStop(0, `rgba(${P.torch}, ${0.5 * flick})`);
-    core.addColorStop(1, `rgba(${P.torch}, 0)`);
+    core.addColorStop(0, `rgba(${tc}, ${0.5 * flick})`);
+    core.addColorStop(1, `rgba(${tc}, 0)`);
     ctx.fillStyle = core;
     ctx.fillRect(2, -25, 52, 52);
 
@@ -2758,7 +2774,7 @@
     ctx.beginPath();
     ctx.roundRect(15, 3, 12, 5, 2);
     ctx.fill();
-    ctx.fillStyle = `rgba(${P.torch}, 0.95)`;
+    ctx.fillStyle = `rgba(${tc}, 0.95)`;
     ctx.beginPath();
     ctx.arc(27, 5.5, 2.2, 0, TAU);
     ctx.fill();

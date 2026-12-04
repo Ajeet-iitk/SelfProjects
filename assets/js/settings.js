@@ -27,6 +27,7 @@
     jellies: true,
     deep: true,
     divers: true,
+    torch: "warm",
     particles: true,
     kelp: true,
     pointer: true,
@@ -176,6 +177,7 @@
         { key: "jellies", icon: "jelly", label: "Jellyfish and manta", hint: "Slow, glowing drifters" },
         { key: "deep", icon: "whale", label: "Deep giants", hint: "Turtles, sharks, a whale, an angler" },
         { key: "divers", icon: "diver", label: "Scuba crew", hint: "Divers working near the top" },
+        { type: "swatches", key: "torch", icon: "rays", label: "Torch light", hint: "The colour of the divers' beams (night water)" },
         { key: "particles", icon: "bubbles", label: "Bubbles and plankton", hint: "Specks of life in the water" },
         { key: "kelp", icon: "kelp", label: "Seaweed", hint: "Kelp swaying on the seabed" },
         { key: "pointer", icon: "cursor", label: "React to cursor", hint: "Creatures notice the pointer" },
@@ -333,6 +335,36 @@
         });
         wrap._sync = sync;
         if (!target()) wrap.hidden = true;
+      } else if (row.type === "swatches") {
+        const SW = [
+          ["warm", "#ffe8aa", "Warm"],
+          ["white", "#e8f4ff", "White"],
+          ["aqua", "#78ebff", "Aqua"],
+          ["mint", "#6effbe", "Mint"],
+          ["violet", "#be96ff", "Violet"],
+          ["rose", "#ff8cbe", "Rose"],
+          ["red", "#ff6e64", "Red"],
+        ];
+        wrap.innerHTML = `
+          <div class="crow crow--swatch">
+            <span class="crow__ico">${svg(row.icon)}</span>
+            <span class="crow__txt"><b>${row.label}</b><small>${row.hint}</small></span>
+          </div>
+          <div class="cswatches" role="group" aria-label="${row.label}">
+            ${SW.map(([id, hex, name]) => `<button type="button" class="cswatch" data-c="${id}" style="--c:${hex}" aria-label="${name}" title="${name}"></button>`).join("")}
+          </div>`;
+        wrap.querySelectorAll("[data-c]").forEach((b) =>
+          b.addEventListener("click", () => {
+            Settings.set(row.key, b.dataset.c);
+            wrap._sync();
+          })
+        );
+        wrap._sync = () =>
+          wrap.querySelectorAll("[data-c]").forEach((b) => {
+            const on = b.dataset.c === Settings.get(row.key);
+            b.classList.toggle("is-on", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
       } else if (row.type === "quality") {
         wrap.innerHTML = `
           <div class="crow crow--seg">

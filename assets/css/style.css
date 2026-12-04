@@ -4405,3 +4405,34 @@ body.is-watching .watch-hud { transition: opacity 0.8s ease 0.5s, transform 1s c
   .hero__actions .btn--primary,
   .hero__actions .btn svg.i, .cta__box .btn svg.i { animation: none; }
 }
+
+/* torch colour swatches in the Dive Console */
+.crow--swatch { cursor: default; padding-bottom: 2px; }
+.crow--swatch:hover { background: none; }
+
+.cswatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 8px 10px 56px;
+}
+
+.cswatch {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0%, var(--c) 42%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 0 12px -2px var(--c);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+
+.cswatch:hover { transform: scale(1.14); box-shadow: 0 0 18px 0 var(--c); }
+
+.cswatch.is-on {
+  transform: scale(1.12);
+  box-shadow: 0 0 20px 1px var(--c), 0 0 0 2px #04141c, 0 0 0 3.5px var(--c);
+}
