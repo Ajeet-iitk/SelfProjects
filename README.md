@@ -136,6 +136,16 @@ year), Santa hats and how many animals wear one, snowfall, twinkle lights, the s
 gifts, and the festive colours. The drawing is in `assets/js/background.js` (search for
 `Christmas theme`), the greeting in `assets/js/xmas.js`.
 
+## Make it your own
+
+The "Make it your own" section at the bottom of the page walks visitors through copying this
+site: fork the repo, set `owner` in `assets/js/projects.js`, switch on GitHub Pages, and allow the
+daily sync to write (Settings, Actions, General, Workflow permissions, Read and write). A dialog
+explains every step and every permission. The section also shows how many forks exist and lists
+the forks whose owners filled in the repository's Website field (their opt-in). The numbers come
+from `assets/data/community.json`, written by `.github/scripts/find_forks.py` in the daily sync;
+the dialog is `assets/js/own.js`.
+
 ## Visitor counter
 
 The "Visitors" tile in the hero stats shows how many unique browsers have opened the site. The

@@ -32,6 +32,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
         run: python3 .github/scripts/find_thumbs.py
+      - name: Count forks and list the sites made from this
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/find_forks.py
       - name: Shrink screenshots into small local thumbnails
         run: |
           pip install --quiet pillow
@@ -40,5 +44,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/repos.json assets/data/thumbs.json assets/data/thumbs_src.json assets/data/thumbs_manual.json assets/data/thumbs_lqip.json assets/thumbs
+          git add assets/data/repos.json assets/data/thumbs.json assets/data/thumbs_src.json assets/data/thumbs_manual.json assets/data/thumbs_lqip.json assets/thumbs assets/data/community.json
           git diff --cached --quiet || (git commit -m "Update repo list and thumbnails" && git push)
