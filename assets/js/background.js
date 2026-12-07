@@ -1299,10 +1299,6 @@
     ctx.restore();
   }
 
-  // Kept as no-ops so the creature code reads the same; the rim glow now
-  // comes from the coloured outline strokes instead of a shadow.
-  function bioRim() {}
-  function bioRimOff() {}
 
   /** Glowing dots whose brightness ripples along the body like a wave. */
   function bioDots(dots, rgb, t, phase, r) {
@@ -1649,7 +1645,6 @@
     ctx.globalAlpha = theme === "dark" ? 0.9 : 0.72;
 
     bioAura(170, 80, "80, 210, 255", t, c.phase);
-    bioRim("80, 210, 255", 16);
     {
       const wg = ctx.createLinearGradient(0, -36, 0, 34);
       if (theme === "dark") {
@@ -1751,7 +1746,6 @@
     ctx.moveTo(80, -22);
     ctx.quadraticCurveTo(36, -34, -20, -30);
     ctx.stroke();
-    bioRimOff();
 
     // glowing markings: a travelling wave of light along flank and back
     const flank = [];
@@ -1800,7 +1794,6 @@
     ctx.globalAlpha = theme === "dark" ? 0.92 : 0.75;
 
     bioAura(90, 44, "170, 110, 255", t, c.phase);
-    bioRim("170, 110, 255", 12);
     {
       const sg = ctx.createLinearGradient(0, -22, 0, 22);
       if (theme === "dark") {
@@ -1893,7 +1886,6 @@
     ctx.moveTo(64, 4);
     ctx.quadraticCurveTo(54, 8, 46, 7);
     ctx.stroke();
-    bioRimOff();
 
     // lateral line of light and glowing fin tips
     const lat = [];
@@ -1923,7 +1915,6 @@
     ctx.globalAlpha = theme === "dark" ? 0.9 : 0.78;
 
     bioAura(48, 30, "90, 255, 200", t, c.phase);
-    bioRim("90, 255, 200", 10);
 
     // rear flipper
     ctx.save();
@@ -1993,7 +1984,6 @@
     ctx.lineTo(-27, 10);
     ctx.closePath();
     ctx.fill();
-    bioRimOff();
 
     // glowing shell plates and speckled flippers
     bioLine(() => {
@@ -2042,7 +2032,6 @@
     ctx.globalAlpha = theme === "dark" ? 0.95 : 0.8;
 
     bioAura(54, 40, "255, 110, 220", t, c.phase);
-    bioRim("255, 110, 220", 10);
 
     // tail
     {
@@ -2111,7 +2100,6 @@
     ctx.quadraticCurveTo(6, -34, 18 + reachX, -36 + reachY);
     ctx.stroke();
 
-    bioRimOff();
     bioDots([[16, -6], [8, 2], [0, 6], [-8, 8], [-14, 2], [-4, -12], [-16, -6]], "255, 150, 230", t, c.phase, 1.1);
 
     // glowing bulb

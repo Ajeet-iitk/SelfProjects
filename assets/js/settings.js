@@ -139,6 +139,20 @@
     },
   };
   window.Settings = Settings;
+
+  // The translation table is ~38 KB and most visitors never use it, so it is
+  // fetched only when a language other than English is chosen (or remembered).
+  function loadI18n() {
+    if (window.I18N || document.getElementById("i18n-js")) return;
+    const s = document.createElement("script");
+    s.id = "i18n-js";
+    s.src = "assets/js/i18n.js";
+    document.head.appendChild(s);
+  }
+  if (state.lang !== "en") loadI18n();
+  Settings.on("lang", (v) => {
+    if (v !== "en") loadI18n();
+  });
   applyDom();
 
   /* ----- the panel -------------------------------------------------------- */
