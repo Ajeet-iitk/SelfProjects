@@ -136,12 +136,22 @@ year), Santa hats and how many animals wear one, snowfall, twinkle lights, the s
 gifts, and the festive colours. The drawing is in `assets/js/background.js` (search for
 `Christmas theme`), the greeting in `assets/js/xmas.js`.
 
+## Hindi and Hinglish
+
+The Dive Console's Engine tab has a **Language** control: English (the default, so the feature is
+off until chosen), हिन्दी and Hinglish (Hindi written in the Roman alphabet). The page text is
+translated in place from a table in `assets/js/i18n.js`, including content that appears later, and
+choosing English restores the original text. Repository names and descriptions come from GitHub and
+stay as written. To fix or add a translation, add a row `[english, hindi, hinglish]` to `ROWS`.
+
 ## Make it your own
 
 The "Make it your own" section at the bottom of the page walks visitors through copying this
 site: fork the repo, set `owner` in `assets/js/projects.js`, switch on GitHub Pages, and allow the
-daily sync to write (Settings, Actions, General, Workflow permissions, Read and write). A dialog
-explains every step and every permission. The section also shows how many forks exist and lists
+daily sync to write (Settings, Actions, General, Workflow permissions, Read and write). The guide is laid
+out like an aquarium: each step is a bubble, the current step sits in the glass, a fish on the sand
+shows your progress, and entering your GitHub username once makes every link point at your own
+copy. It also explains every permission, in English, Hindi and Hinglish. The section also shows how many forks exist and lists
 the forks whose owners filled in the repository's Website field (their opt-in). The numbers come
 from `assets/data/community.json`, written by `.github/scripts/find_forks.py` in the daily sync;
 the dialog is `assets/js/own.js`.

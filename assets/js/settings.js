@@ -49,6 +49,7 @@
     animate: true,
     keys: true,
     sonar: true,
+    lang: "en", // "en" (off), "hi" or "hinglish"
   };
 
   const PRESETS = {
@@ -169,6 +170,7 @@
     sonar: '<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/>',
     eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     sub: '<ellipse cx="11" cy="14" rx="8" ry="4.5"/><path d="M8 9.5h6V6h3M19 14h2M3.5 14H2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
     tree: '<path d="M12 3 7 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3Z"/><path d="M12 20v2"/>',
     hat: '<path d="M5 17c1-8 6-12 12-12-1 3-1 6-1 12"/><path d="M4 17h14v3H4Z"/><circle cx="18.5" cy="5.5" r="1.8"/>',
     snow: '<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
@@ -243,6 +245,7 @@
         { key: "animate", icon: "pause", label: "Animate the scene", hint: "Off freezes the water" },
         { key: "keys", icon: "key", label: "Keyboard shortcuts", hint: "W watch, S submarine" },
         { key: "sonar", icon: "sonar", label: "Sonar ping", hint: "A ring when you search" },
+        { type: "seg", key: "lang", icon: "globe", label: "Language", hint: "Hindi or Hinglish for the page text (off by default)", options: [["en", "English"], ["hi", "हिन्दी"], ["hinglish", "Hinglish"]] },
         { type: "actions" },
       ],
     },
