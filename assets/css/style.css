@@ -5091,3 +5091,110 @@ a.tank__btn:hover { background: rgba(255, 255, 255, 0.26); transform: translateY
 }
 
 .footer { contain-intrinsic-size: auto 140px; }
+
+/* ---------- message in a bottle ---------- */
+body.bottle-near { cursor: pointer; }
+
+.bottlemsg {
+  position: fixed;
+  inset: 0;
+  z-index: 148;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.bottlemsg[hidden] { display: none; }
+
+.bottlemsg__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 8, 14, 0.62);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.bottlemsg.is-open .bottlemsg__scrim { opacity: 1; }
+
+.bottlemsg__paper {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 30px 26px 22px;
+  border-radius: 6px 6px 18px 18px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(180deg, #f6e8c6, #e6cf9b);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(150, 105, 40, 0.25);
+  color: #3a2810;
+  text-align: center;
+  transform-origin: top center;
+  opacity: 0;
+  transform: scaleY(0.2) translateY(-30px);
+  transition: opacity 0.25s ease, transform 0.6s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.bottlemsg.is-open .bottlemsg__paper { opacity: 1; transform: none; }
+
+.bottlemsg__paper::before,
+.bottlemsg__paper::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #c99d5e, #a37a3f);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.bottlemsg__paper::before { top: -8px; }
+.bottlemsg__paper::after { bottom: -8px; }
+
+.bottlemsg__seal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #e0584a, #a52a22);
+  color: #ffe9cf;
+  box-shadow: 0 4px 10px -3px rgba(80, 10, 5, 0.7);
+}
+
+.bottlemsg__seal svg { width: 24px; height: 24px; }
+.bottlemsg__paper h2 { margin: 0 0 12px; font-size: 1.2rem; letter-spacing: -0.01em; }
+.bottlemsg__kicker { margin: 0 0 6px; font: 700 0.66rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #8a5a1c; }
+.bottlemsg__body h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.bottlemsg__body p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.6; }
+.bottlemsg__tip { font-size: 1rem !important; }
+.bottlemsg__tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.bottlemsg__tags span { padding: 2px 10px; border: 1px solid rgba(120, 80, 30, 0.45); border-radius: 999px; font: 0.68rem var(--font-mono); color: #6b4515; }
+
+.bottlemsg__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+
+.bottlemsg__go,
+.bottlemsg__close {
+  padding: 11px 18px;
+  border-radius: 999px;
+  font: 800 0.82rem var(--font-mono);
+  cursor: pointer;
+}
+
+.bottlemsg__go { border: 0; background: linear-gradient(180deg, #34c789, #1c9a68); color: #fff; }
+.bottlemsg__go[hidden] { display: none; }
+.bottlemsg__close { border: 2px solid rgba(90, 60, 20, 0.5); background: transparent; color: #3a2810; }
+.bottlemsg__count { margin: 14px 0 0; font: 0.66rem var(--font-mono); letter-spacing: 0.06em; color: #8a6a3a; }
+
+/* the card the bottle pointed at glows for a moment */
+.card.is-spot { animation: spotPulse 1s ease-in-out 3; }
+
+@keyframes spotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 150, 0), 0 22px 44px -26px rgba(0, 6, 12, 0.75); }
+  50% { box-shadow: 0 0 0 4px rgba(255, 224, 150, 0.75), 0 0 40px 6px rgba(255, 224, 150, 0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottlemsg__scrim, .bottlemsg__paper { transition: none; }
+  .card.is-spot { animation: none; box-shadow: 0 0 0 3px rgba(255, 224, 150, 0.8); }
+}

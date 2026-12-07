@@ -3601,6 +3601,146 @@
     if (!watching() && rod) rod = null;
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
+  /* ------------------------------------------------------------------ */
+  /* message in a bottle: drifts by now and then; click it to read          */
+  /* ------------------------------------------------------------------ */
+
+  let bottle = null;
+  let bottleTimer = 14; // the first one turns up soon after the page opens
+  let bottleNear = false;
+
+  function updateBottle(dt) {
+    const on = fx("bottle") && !watching() && !reduce.matches && !document.hidden;
+    if (!on) {
+      if (bottle) bottle = null;
+      if (bottleNear) {
+        bottleNear = false;
+        document.body.classList.remove("bottle-near");
+      }
+      return;
+    }
+
+    if (!bottle) {
+      bottleTimer -= dt;
+      if (bottleTimer <= 0) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        bottle = { x: dir > 0 ? -50 : W + 50, y: H * rand(0.17, 0.36), dir, phase: rand(0, TAU) };
+      }
+      return;
+    }
+
+    bottle.x += bottle.dir * 42 * dt;
+    if (Math.random() < dt * 2 && bubbles.length < 80) {
+      const b = makeBubble(bottle.y);
+      b.x = bottle.x + rand(-8, 8);
+      b.y = bottle.y + 16;
+      b.r = rand(1, 2.4);
+      bubbles.push(b);
+    }
+
+    const near = pointer.active && Math.hypot(pointer.x - bottle.x, pointer.y - bottle.y) < 46;
+    if (near !== bottleNear) {
+      bottleNear = near;
+      document.body.classList.toggle("bottle-near", near);
+    }
+
+    if (bottle.x < -70 || bottle.x > W + 70) {
+      bottle = null;
+      bottleTimer = rand(40, 70);
+    }
+  }
+
+  function collectBottle() {
+    const { x, y } = bottle;
+    bottle = null;
+    bottleTimer = rand(45, 75);
+    bottleNear = false;
+    document.body.classList.remove("bottle-near");
+    for (let i = 0; i < 9; i += 1) {
+      const b = makeBubble(y);
+      b.x = x + rand(-14, 14);
+      b.y = y + rand(-10, 10);
+      b.r = rand(1.2, 3.4);
+      b.alpha = rand(0.3, 0.7);
+      bubbles.push(b);
+    }
+    document.dispatchEvent(new CustomEvent("ocean:bottle"));
+  }
+
+  function drawBottle(t) {
+    if (!bottle) return;
+    const bob = Math.sin(t * 1.3 + bottle.phase) * 6;
+
+    ctx.save();
+    ctx.translate(bottle.x, bottle.y + bob);
+
+    // a soft pulse so it is easy to spot
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.22 + 0.14 * Math.sin(t * 2.2 + bottle.phase);
+    ctx.drawImage(glowSprite("255, 224, 150"), -50, -50, 100, 100);
+    ctx.globalCompositeOperation = "source-over";
+
+    ctx.rotate(0.9 * bottle.dir + Math.sin(t * 1.1 + bottle.phase) * 0.12);
+    ctx.globalAlpha = 0.95;
+
+    // glass
+    const g = ctx.createLinearGradient(-9, 0, 9, 0);
+    g.addColorStop(0, "rgba(160, 225, 240, 0.55)");
+    g.addColorStop(0.45, "rgba(235, 252, 255, 0.4)");
+    g.addColorStop(1, "rgba(120, 200, 225, 0.5)");
+    ctx.fillStyle = g;
+    ctx.strokeStyle = "rgba(235, 252, 255, 0.85)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-3.4, -24);
+    ctx.lineTo(3.4, -24);
+    ctx.lineTo(3.4, -15);
+    ctx.bezierCurveTo(3.4, -10, 9, -9, 9, -2);
+    ctx.lineTo(9, 18);
+    ctx.quadraticCurveTo(9, 24, 3, 24);
+    ctx.lineTo(-3, 24);
+    ctx.quadraticCurveTo(-9, 24, -9, 18);
+    ctx.lineTo(-9, -2);
+    ctx.bezierCurveTo(-9, -9, -3.4, -10, -3.4, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // the rolled-up note inside
+    ctx.fillStyle = "#e9d3a0";
+    ctx.beginPath();
+    ctx.roundRect(-4.4, -6, 8.8, 24, 4);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(120, 80, 30, 0.55)";
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-2.4, -1 + i * 4.6);
+      ctx.lineTo(2.4, -1 + i * 4.6);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#c0392b";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-4.4, 6);
+    ctx.lineTo(4.4, 6);
+    ctx.stroke();
+
+    // cork and a highlight along the glass
+    ctx.fillStyle = "#b07a45";
+    ctx.beginPath();
+    ctx.roundRect(-3.8, -29, 7.6, 6, 1.6);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-6.4, 0);
+    ctx.lineTo(-6.4, 16);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function update(dt, t) {
     const on = pointerIsOn();
 
@@ -3609,6 +3749,7 @@
     watchLight += (lightTarget - watchLight) * Math.min(1, dt * 2.2);
     updateRod(dt);
     updateXmas(dt, t);
+    updateBottle(dt);
     updateTreats(dt);
 
     for (const f of fish) {
@@ -3853,6 +3994,7 @@
     }
     ctx.globalAlpha = 1;
 
+    drawBottle(t);
     drawXmasSnow();
     drawXmasLights(t);
     if (fx("particles")) drawBubbles();
@@ -4329,6 +4471,14 @@
       // Clicking open water feeds the fish; clicking UI still startles them.
       const tg = e.target;
       const onUi = tg && tg.closest && tg.closest("a, button, input, select, textarea, label, .card, .note, .stat, .cta__box, .player, .lightbox, .topbar");
+      // a click on the drifting bottle opens its message
+      if (!onUi && bottle && !watching() && Math.hypot(e.clientX - bottle.x, e.clientY - bottle.y) < 46) {
+        collectBottle();
+        lastRipple = performance.now();
+        travel = 0;
+        return;
+      }
+
       if (watching()) {
         if (!onUi && !(tg.closest && tg.closest(".watch-hud, .watch-exit"))) handleWatchClick(e.clientX, e.clientY);
         lastRipple = performance.now();

@@ -48,6 +48,7 @@
     dive: '<path d="M12 3v14m0 0 5-5m-5 5-5-5M5 21h14"/>',
     tree: '<path d="M12 3 7 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3Z"/><path d="M12 20v2"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    bottle: '<path d="M9 3h6M10 3v3c0 1-3 2-3 5v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8c0-3-3-4-3-5V3"/><path d="M9 13h6"/>',
     dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
     people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.5 4 2.6 4 6"/>',
     dolphin: '<path d="M3 15c3 1 6-1 9-5 1.5-2 4-3.5 7-3.5-1 2-1 4-3 6.5-2 2.5-6 4-13 2Z"/><path d="M5 17c-1.5.5-2.5 1.8-2.5 3M3 15l-1-3"/>',
@@ -71,6 +72,7 @@
 
     // ---- reef ----------------------------------------------------------
     { zone: "reef", icon: "food", title: "Feed the fish", key: "Click", text: "Click empty water. Food sinks and nearby fish swim over to eat it." },
+    { zone: "reef", icon: "bottle", title: "Message in a bottle", key: "Click", text: "A bottle drifts across the water now and then. Click it to read a project spotlight or a tip.", action: "top" },
     { zone: "reef", icon: "dolphin", title: "Dolphin calls", key: "Listen", text: "Near the surface, a dolphin chirps as it swims into view. Switch it off in the console." },
     { zone: "reef", icon: "fish", title: "Spooked fish", key: "Hover", text: "Sweep your cursor through the water and the school scatters." },
     { zone: "reef", icon: "crew", title: "Scuba crew", key: "Watch", text: "Divers patch cards and scrape reef growth off the page." },

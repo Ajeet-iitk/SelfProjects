@@ -136,6 +136,15 @@ year), Santa hats and how many animals wear one, snowfall, twinkle lights, the s
 gifts, and the festive colours. The drawing is in `assets/js/background.js` (search for
 `Christmas theme`), the greeting in `assets/js/xmas.js`.
 
+## Message in a bottle
+
+A glass bottle drifts across the water every minute or so (the first one shortly after the page
+opens). Click or tap it and a rolled-up note opens: a random project from the shelf with a "Show
+me" button that scrolls to its card and makes it glow (private projects are never picked), or a tip
+about the site. A counter remembers how many bottles you have found. It is drawn in
+`assets/js/background.js`, the note is `assets/js/bottle.js`, and the "Message bottles" switch in the
+Dive Console's Life tab turns it off.
+
 ## Hindi and Hinglish
 
 The Dive Console's Engine tab has a **Language** control: English (the default, so the feature is

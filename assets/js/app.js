@@ -1294,6 +1294,36 @@
     updateStats();
     applyFilters();
     initReveal();
+    // used by the message-in-a-bottle note
+    window.Shelf = {
+      random() {
+        const pool = state.projects.filter((p) => p.card && !(window.ProjectGate && window.ProjectGate.isLockedRepo(p.repo)));
+        const p = pool[Math.floor(Math.random() * pool.length)];
+        return p ? { slug: p.slug, title: p.title, blurb: p.blurb, tags: p.tags.slice(0, 3) } : null;
+      },
+      goTo(slug) {
+        const p = state.projects.find((q) => q.slug === slug);
+        if (!p || !p.card) return;
+        if (state.q || state.filter !== "all") {
+          state.q = "";
+          state.filter = "all";
+          dom.search.value = "";
+          dom.chips.querySelectorAll("[data-filter]").forEach((b) => {
+            const on = b.dataset.filter === "all";
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+        }
+        state.expanded = true; // reveal it even if it was folded behind "Show more"
+        applyFilters();
+        requestAnimationFrame(() => {
+          p.card.el.scrollIntoView({ behavior: "smooth", block: "center" });
+          p.card.el.classList.add("is-spot");
+          setTimeout(() => p.card.el.classList.remove("is-spot"), 3200);
+        });
+      },
+    };
+
     bindEvents();
 
     dom.year.textContent = String(new Date().getFullYear());

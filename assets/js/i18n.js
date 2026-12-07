@@ -111,6 +111,10 @@
     ["Hindi and Hinglish", "हिन्दी और हिंग्लिश", "Hindi aur Hinglish"],
     ["The whole page can switch to Hindi or Hinglish. It is off until you pick it in the console.", "पूरा पेज हिन्दी या हिंग्लिश में बदल सकता है। यह तब तक बंद रहता है जब तक आप कंसोल में इसे न चुनें।", "Poora page Hindi ya Hinglish mein badal sakta hai. Ye tab tak off rehta hai jab tak aap console mein ise na chuno."],
     ["Console", "कंसोल", "Console"],
+    ["Message bottles", "संदेश वाली बोतलें", "Message bottles"],
+    ["A bottle drifts by with a note inside", "एक बोतल अंदर चिट्ठी लिए बहती आती है", "Ek bottle andar note liye behti aati hai"],
+    ["Message in a bottle", "बोतल में संदेश", "Bottle mein message"],
+    ["A bottle drifts across the water now and then. Click it to read a project spotlight or a tip.", "कभी-कभी एक बोतल पानी पर बहती आती है। उस पर क्लिक करके किसी प्रोजेक्ट की झलक या कोई सुझाव पढ़ें।", "Kabhi-kabhi ek bottle paani par behti aati hai. Us par click karke kisi project ki jhalak ya koi tip padho."],
     // item keys
     ["Toggle", "बदलें", "Toggle"],
     ["Hover", "ऊपर रखें", "Hover"],
