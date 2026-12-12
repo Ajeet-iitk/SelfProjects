@@ -119,14 +119,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17019,
+    "size": 17022,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-10T17:58:41Z",
+    "pushed_at": "2026-12-11T20:04:14Z",
     "default_branch": "main"
   },
   {
@@ -194,14 +194,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 23613,
+    "size": 23614,
     "description": "Interactive underwater portfolio shelving my hobby projects",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/SelfProjects/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-10T08:57:52Z",
+    "pushed_at": "2026-12-11T10:30:58Z",
     "default_branch": "main"
   },
   {
