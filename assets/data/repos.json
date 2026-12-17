@@ -119,14 +119,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17048,
+    "size": 17052,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-16T14:08:25Z",
+    "pushed_at": "2026-12-17T09:31:07Z",
     "default_branch": "main"
   },
   {
@@ -201,7 +201,7 @@
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-16T09:17:19Z",
+    "pushed_at": "2026-12-17T01:31:04Z",
     "default_branch": "main"
   },
   {
