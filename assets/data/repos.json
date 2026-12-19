@@ -1,5 +1,20 @@
 [
   {
+    "name": "Dune",
+    "fork": false,
+    "archived": false,
+    "private": false,
+    "size": 5763,
+    "description": "ARRAKIS - a Dune-inspired living desert of code: your GitHub repos crawl as spice harvesters, the pointer stirs real sand, six Shai-Hulud roam the dunes, day/night, generative drone + soundtrack slot.",
+    "topics": [],
+    "homepage": "https://ajeet-iitk.github.io/Dune/",
+    "has_pages": true,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "pushed_at": "2026-12-19T03:06:10Z",
+    "default_branch": "main"
+  },
+  {
     "name": "Noor",
     "fork": false,
     "archived": false,
@@ -144,14 +159,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17058,
+    "size": 17062,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-18T09:22:48Z",
+    "pushed_at": "2026-12-19T09:03:44Z",
     "default_branch": "main"
   },
   {
@@ -219,14 +234,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 22844,
+    "size": 22861,
     "description": "Interactive underwater portfolio shelving my hobby projects",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/SelfProjects/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-17T23:45:48Z",
+    "pushed_at": "2026-12-18T23:48:47Z",
     "default_branch": "main"
   },
   {
