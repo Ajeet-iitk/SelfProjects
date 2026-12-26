@@ -30,14 +30,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 23168,
+    "size": 23169,
     "description": "ARRAKIS - a Dune-inspired living desert of code: your GitHub repos crawl as spice harvesters, the pointer stirs real sand, six Shai-Hulud roam the dunes, day/night, generative drone + soundtrack slot.",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/Dune/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-25T10:42:20Z",
+    "pushed_at": "2026-12-26T10:10:53Z",
     "default_branch": "main"
   },
   {
@@ -185,14 +185,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17092,
+    "size": 17097,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-25T10:05:36Z",
+    "pushed_at": "2026-12-26T09:43:33Z",
     "default_branch": "main"
   },
   {
@@ -267,7 +267,7 @@
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-25T00:31:21Z",
+    "pushed_at": "2026-12-26T00:22:48Z",
     "default_branch": "main"
   },
   {
