@@ -1,5 +1,30 @@
 [
   {
+    "name": "meridian",
+    "fork": false,
+    "archived": false,
+    "private": false,
+    "size": 1239,
+    "description": "A free, private, browser-only global meeting planner. Find a time that works everywhere.",
+    "topics": [
+      "meeting-planner",
+      "open-source",
+      "privacy",
+      "productivity",
+      "react",
+      "time-zones",
+      "timezone-converter",
+      "typescript",
+      "vite"
+    ],
+    "homepage": "https://ajeet-iitk.github.io/meridian/",
+    "has_pages": true,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "pushed_at": "2026-12-27T16:03:07Z",
+    "default_branch": "main"
+  },
+  {
     "name": "northstar",
     "fork": false,
     "archived": false,
@@ -30,14 +55,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 23169,
+    "size": 23170,
     "description": "ARRAKIS - a Dune-inspired living desert of code: your GitHub repos crawl as spice harvesters, the pointer stirs real sand, six Shai-Hulud roam the dunes, day/night, generative drone + soundtrack slot.",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/Dune/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-26T10:10:53Z",
+    "pushed_at": "2026-12-27T10:25:30Z",
     "default_branch": "main"
   },
   {
@@ -185,14 +210,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17097,
+    "size": 17102,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-26T09:43:33Z",
+    "pushed_at": "2026-12-27T10:02:03Z",
     "default_branch": "main"
   },
   {
@@ -260,14 +285,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 22922,
+    "size": 22929,
     "description": "Interactive underwater portfolio shelving my hobby projects",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/SelfProjects/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-26T00:22:48Z",
+    "pushed_at": "2026-12-26T23:52:54Z",
     "default_branch": "main"
   },
   {
