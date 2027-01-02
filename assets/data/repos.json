@@ -1,5 +1,20 @@
 [
   {
+    "name": "upsc-mentor",
+    "fork": false,
+    "archived": false,
+    "private": false,
+    "size": 221,
+    "description": "UPSC Mentor - Operation April 27: a brutal 122-day war room for Mathematics Optional, GS answer writing and essays.",
+    "topics": [],
+    "homepage": null,
+    "has_pages": true,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "pushed_at": "2027-01-01T05:45:43Z",
+    "default_branch": "main"
+  },
+  {
     "name": "ghazipur-3d",
     "fork": false,
     "archived": false,
@@ -95,14 +110,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 23173,
+    "size": 23174,
     "description": "ARRAKIS - a Dune-inspired living desert of code: your GitHub repos crawl as spice harvesters, the pointer stirs real sand, six Shai-Hulud roam the dunes, day/night, generative drone + soundtrack slot.",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/Dune/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-31T11:09:00Z",
+    "pushed_at": "2027-01-01T11:15:32Z",
     "default_branch": "main"
   },
   {
@@ -250,14 +265,14 @@
     "fork": false,
     "archived": false,
     "private": false,
-    "size": 17122,
+    "size": 16931,
     "description": "Learn Indian languages",
     "topics": [],
     "homepage": "https://ajeet-iitk.github.io/duo1/",
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 0,
-    "pushed_at": "2026-12-31T10:29:28Z",
+    "pushed_at": "2027-01-01T10:54:51Z",
     "default_branch": "main"
   },
   {
@@ -332,7 +347,7 @@
     "has_pages": true,
     "language": "JavaScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-31T01:12:59Z",
+    "pushed_at": "2027-01-01T01:30:38Z",
     "default_branch": "main"
   },
   {
